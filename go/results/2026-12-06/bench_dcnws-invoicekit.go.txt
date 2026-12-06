@@ -1,0 +1,55 @@
+go version go1.27.4 darwin/arm64
+goos: darwin
+goarch: arm64
+pkg: github.com/ritoon/invoice-bench/go/libs/dcnws-invoicekit.go
+cpu: Apple M4 Pro
+BenchmarkEmbedClassic_Small-14     	    2876	    412171 ns/op	 339.12 MB/s	 2586909 B/op	    5951 allocs/op
+BenchmarkEmbedClassic_Small-14     	    2959	    401684 ns/op	 347.98 MB/s	 2587038 B/op	    5951 allocs/op
+BenchmarkEmbedClassic_Small-14     	    3043	    402883 ns/op	 346.94 MB/s	 2587006 B/op	    5951 allocs/op
+BenchmarkExtract_Small-14          	    5998	    195837 ns/op	 761.27 MB/s	  188783 B/op	    4926 allocs/op
+BenchmarkExtract_Small-14          	    6118	    193318 ns/op	 771.19 MB/s	  188782 B/op	    4926 allocs/op
+BenchmarkExtract_Small-14          	    6234	    191155 ns/op	 779.91 MB/s	  188782 B/op	    4926 allocs/op
+BenchmarkExtract_Large-14          	     525	   2293942 ns/op	 481.65 MB/s	 2634745 B/op	    5568 allocs/op
+BenchmarkExtract_Large-14          	     526	   2281238 ns/op	 484.33 MB/s	 2634762 B/op	    5568 allocs/op
+BenchmarkExtract_Large-14          	     530	   2278187 ns/op	 484.98 MB/s	 2634723 B/op	    5568 allocs/op
+BenchmarkExtract_Minimum-14        	   10000	    101125 ns/op	 882.53 MB/s	   92090 B/op	    2925 allocs/op
+BenchmarkExtract_Minimum-14        	   10000	    102081 ns/op	 874.27 MB/s	   92092 B/op	    2925 allocs/op
+BenchmarkExtract_Minimum-14        	   10000	    102052 ns/op	 874.51 MB/s	   92092 B/op	    2925 allocs/op
+BenchmarkExtract_Extended-14       	    6704	    177466 ns/op	 887.18 MB/s	  213591 B/op	    3460 allocs/op
+BenchmarkExtract_Extended-14       	    6832	    176878 ns/op	 890.13 MB/s	  213591 B/op	    3460 allocs/op
+BenchmarkExtract_Extended-14       	    6741	    176759 ns/op	 890.73 MB/s	  213593 B/op	    3460 allocs/op
+BenchmarkParse_Small-14            	    7432	    161006 ns/op	  81.69 MB/s	  130627 B/op	    2079 allocs/op
+BenchmarkParse_Small-14            	    7382	    160536 ns/op	  81.93 MB/s	  130628 B/op	    2079 allocs/op
+BenchmarkParse_Small-14            	    7599	    161124 ns/op	  81.63 MB/s	  130628 B/op	    2079 allocs/op
+BenchmarkParse_Lines-14            	    4968	    245214 ns/op	  76.68 MB/s	  215322 B/op	    3620 allocs/op
+BenchmarkParse_Lines-14            	    4950	    243508 ns/op	  77.21 MB/s	  215325 B/op	    3620 allocs/op
+BenchmarkParse_Lines-14            	    4875	    244771 ns/op	  76.81 MB/s	  215327 B/op	    3620 allocs/op
+BenchmarkParse_Large-14            	     172	   6834552 ns/op	 190.99 MB/s	 5652728 B/op	    2581 allocs/op
+BenchmarkParse_Large-14            	     171	   6966600 ns/op	 187.37 MB/s	 5652729 B/op	    2581 allocs/op
+BenchmarkParse_Large-14            	     170	   6972827 ns/op	 187.20 MB/s	 5652739 B/op	    2581 allocs/op
+BenchmarkParseValidate_Small-14    	    1524	    748738 ns/op	  17.57 MB/s	  639480 B/op	   15279 allocs/op
+BenchmarkParseValidate_Small-14    	    1640	    734890 ns/op	  17.90 MB/s	  639453 B/op	   15279 allocs/op
+BenchmarkParseValidate_Small-14    	    1628	    731639 ns/op	  17.98 MB/s	  639457 B/op	   15279 allocs/op
+BenchmarkParseValidate_Lines-14    	     976	   1221231 ns/op	  15.40 MB/s	 1058874 B/op	   25863 allocs/op
+BenchmarkParseValidate_Lines-14    	     984	   1212828 ns/op	  15.50 MB/s	 1058864 B/op	   25863 allocs/op
+BenchmarkParseValidate_Lines-14    	     988	   1216618 ns/op	  15.45 MB/s	 1058862 B/op	   25863 allocs/op
+BenchmarkParseValidate_Large-14    	     159	   7514212 ns/op	 173.71 MB/s	 7459753 B/op	   15945 allocs/op
+BenchmarkParseValidate_Large-14    	     156	   7677786 ns/op	 170.01 MB/s	 7459856 B/op	   15945 allocs/op
+BenchmarkParseValidate_Large-14    	     152	   7781838 ns/op	 167.74 MB/s	 7459585 B/op	   15945 allocs/op
+BenchmarkWrite_Small-14            	   33450	     35602 ns/op	   74000 B/op	    1130 allocs/op
+BenchmarkWrite_Small-14            	   33471	     36091 ns/op	   74000 B/op	    1130 allocs/op
+BenchmarkWrite_Small-14            	   33588	     35726 ns/op	   74000 B/op	    1130 allocs/op
+BenchmarkWrite_Lines-14            	   16928	     70679 ns/op	  142866 B/op	    2459 allocs/op
+BenchmarkWrite_Lines-14            	   16868	     70980 ns/op	  142867 B/op	    2459 allocs/op
+BenchmarkWrite_Lines-14            	   17073	     70446 ns/op	  142866 B/op	    2459 allocs/op
+BenchmarkEmbed_Small-14            	     738	   1624836 ns/op	  83.89 MB/s	 3858117 B/op	   44128 allocs/op
+BenchmarkEmbed_Small-14            	     735	   1621890 ns/op	  84.04 MB/s	 3858125 B/op	   44128 allocs/op
+BenchmarkEmbed_Small-14            	     705	   1645266 ns/op	  82.85 MB/s	 3858132 B/op	   44129 allocs/op
+BenchmarkCheckPDF_Small-14         	    1080	   1098224 ns/op	 135.75 MB/s	  917672 B/op	   24617 allocs/op
+BenchmarkCheckPDF_Small-14         	    1093	   1090677 ns/op	 136.69 MB/s	  917677 B/op	   24617 allocs/op
+BenchmarkCheckPDF_Small-14         	    1098	   1111432 ns/op	 134.14 MB/s	  917667 B/op	   24617 allocs/op
+BenchmarkCheckPDF_Large-14         	     354	   3376156 ns/op	 327.26 MB/s	 3379928 B/op	   25337 allocs/op
+BenchmarkCheckPDF_Large-14         	     350	   3394486 ns/op	 325.49 MB/s	 3379928 B/op	   25337 allocs/op
+BenchmarkCheckPDF_Large-14         	     354	   3395042 ns/op	 325.44 MB/s	 3379910 B/op	   25337 allocs/op
+PASS
+ok  	github.com/ritoon/invoice-bench/go/libs/dcnws-invoicekit.go	57.235s

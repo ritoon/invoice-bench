@@ -1,0 +1,4 @@
+FLAG EN16931_ElektronischeAdresse.cii.xml: 1 violations, err=<nil>
+FLAG EN16931_RechnungsUebertragung.cii.xml: 1 violations, err=<nil>
+SURVEY validate: 2/26 valid samples flagged
+SURVEY extract: 104/104 PDFs

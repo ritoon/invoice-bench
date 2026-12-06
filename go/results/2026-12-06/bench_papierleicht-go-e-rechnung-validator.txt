@@ -1,0 +1,34 @@
+go version go1.27.4 darwin/arm64
+goos: darwin
+goarch: arm64
+pkg: github.com/ritoon/invoice-bench/go/libs/papierleicht-go-e-rechnung-validator
+cpu: Apple M4 Pro
+BenchmarkExtract_Small-14          	   10652	    111018 ns/op	1342.88 MB/s	  426987 B/op	     490 allocs/op
+BenchmarkExtract_Small-14          	   10000	    109835 ns/op	1357.35 MB/s	  426985 B/op	     490 allocs/op
+BenchmarkExtract_Small-14          	   10000	    108947 ns/op	1368.41 MB/s	  426985 B/op	     490 allocs/op
+BenchmarkExtract_Large-14          	     472	   2552501 ns/op	 432.86 MB/s	 4834936 B/op	    1010 allocs/op
+BenchmarkExtract_Large-14          	     471	   2528729 ns/op	 436.93 MB/s	 4834943 B/op	    1010 allocs/op
+BenchmarkExtract_Large-14          	     475	   2537309 ns/op	 435.45 MB/s	 4834940 B/op	    1010 allocs/op
+BenchmarkExtract_Minimum-14        	   34668	     35296 ns/op	2528.47 MB/s	  227514 B/op	     360 allocs/op
+BenchmarkExtract_Minimum-14        	   33734	     34840 ns/op	2561.61 MB/s	  227514 B/op	     360 allocs/op
+BenchmarkExtract_Minimum-14        	   34886	     34763 ns/op	2567.27 MB/s	  227514 B/op	     360 allocs/op
+BenchmarkExtract_Extended-14       	    9595	    117328 ns/op	1341.92 MB/s	  480084 B/op	     695 allocs/op
+BenchmarkExtract_Extended-14       	   10000	    118277 ns/op	1331.16 MB/s	  480084 B/op	     695 allocs/op
+BenchmarkExtract_Extended-14       	   10000	    119213 ns/op	1320.71 MB/s	  480084 B/op	     695 allocs/op
+BenchmarkParseValidate_Small-14    	      82	  13450888 ns/op	   0.98 MB/s	68774793 B/op	  254560 allocs/op
+BenchmarkParseValidate_Small-14    	      92	  13418741 ns/op	   0.98 MB/s	68774660 B/op	  254560 allocs/op
+BenchmarkParseValidate_Small-14    	      92	  13459300 ns/op	   0.98 MB/s	68774678 B/op	  254560 allocs/op
+BenchmarkParseValidate_Lines-14    	      50	  23772814 ns/op	   0.79 MB/s	122875850 B/op	  453519 allocs/op
+BenchmarkParseValidate_Lines-14    	      50	  23700787 ns/op	   0.79 MB/s	122875844 B/op	  453519 allocs/op
+BenchmarkParseValidate_Lines-14    	      50	  23671452 ns/op	   0.79 MB/s	122875844 B/op	  453519 allocs/op
+BenchmarkParseValidate_Large-14    	      82	  14489285 ns/op	  90.09 MB/s	25257681 B/op	   54180 allocs/op
+BenchmarkParseValidate_Large-14    	      85	  14356452 ns/op	  90.92 MB/s	25258658 B/op	   54181 allocs/op
+BenchmarkParseValidate_Large-14    	      84	  14339966 ns/op	  91.03 MB/s	25258090 B/op	   54181 allocs/op
+BenchmarkCheckPDF_Small-14         	      85	  14028418 ns/op	  10.63 MB/s	69201584 B/op	  255047 allocs/op
+BenchmarkCheckPDF_Small-14         	      87	  13803495 ns/op	  10.80 MB/s	69201586 B/op	  255047 allocs/op
+BenchmarkCheckPDF_Small-14         	      87	  13906022 ns/op	  10.72 MB/s	69201585 B/op	  255047 allocs/op
+BenchmarkCheckPDF_Large-14         	      69	  16772941 ns/op	  65.87 MB/s	78332718 B/op	  266256 allocs/op
+BenchmarkCheckPDF_Large-14         	      72	  16846637 ns/op	  65.58 MB/s	78333882 B/op	  266256 allocs/op
+BenchmarkCheckPDF_Large-14         	      72	  16939302 ns/op	  65.23 MB/s	78332847 B/op	  266256 allocs/op
+PASS
+ok  	github.com/ritoon/invoice-bench/go/libs/papierleicht-go-e-rechnung-validator	32.666s

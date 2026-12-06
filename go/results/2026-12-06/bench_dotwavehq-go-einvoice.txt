@@ -1,0 +1,37 @@
+go version go1.27.4 darwin/arm64
+goos: darwin
+goarch: arm64
+pkg: github.com/ritoon/invoice-bench/go/libs/dotwavehq-go-einvoice
+cpu: Apple M4 Pro
+BenchmarkEmbedClassic_Small-14    	     990	   1150237 ns/op	 121.52 MB/s	 5115667 B/op	    8350 allocs/op
+BenchmarkEmbedClassic_Small-14    	    1042	   1139639 ns/op	 122.65 MB/s	 5116175 B/op	    8350 allocs/op
+BenchmarkEmbedClassic_Small-14    	    1095	   1086890 ns/op	 128.60 MB/s	 5116193 B/op	    8350 allocs/op
+BenchmarkExtract_Small-14         	    3549	    328704 ns/op	 453.55 MB/s	  642848 B/op	    3304 allocs/op
+BenchmarkExtract_Small-14         	    3638	    332705 ns/op	 448.10 MB/s	  642864 B/op	    3304 allocs/op
+BenchmarkExtract_Small-14         	    3669	    330025 ns/op	 451.74 MB/s	  642876 B/op	    3304 allocs/op
+BenchmarkExtract_Large-14         	     452	   2556476 ns/op	 432.18 MB/s	 4166435 B/op	    3962 allocs/op
+BenchmarkExtract_Large-14         	     463	   2535460 ns/op	 435.77 MB/s	 4166429 B/op	    3962 allocs/op
+BenchmarkExtract_Large-14         	     462	   2545221 ns/op	 434.09 MB/s	 4166383 B/op	    3962 allocs/op
+BenchmarkExtract_Minimum-14       	    5205	    230834 ns/op	 386.62 MB/s	  510946 B/op	    2686 allocs/op
+BenchmarkExtract_Minimum-14       	    4506	    232656 ns/op	 383.60 MB/s	  510949 B/op	    2686 allocs/op
+BenchmarkExtract_Minimum-14       	    5191	    230928 ns/op	 386.47 MB/s	  510949 B/op	    2686 allocs/op
+BenchmarkParse_Small-14           	    8659	    136628 ns/op	  96.27 MB/s	   65632 B/op	    1253 allocs/op
+BenchmarkParse_Small-14           	    8665	    137234 ns/op	  95.84 MB/s	   65632 B/op	    1253 allocs/op
+BenchmarkParse_Small-14           	    8848	    136973 ns/op	  96.03 MB/s	   65632 B/op	    1253 allocs/op
+BenchmarkParse_Lines-14           	    6014	    200251 ns/op	  93.89 MB/s	   99712 B/op	    2131 allocs/op
+BenchmarkParse_Lines-14           	    5941	    202341 ns/op	  92.92 MB/s	   99712 B/op	    2131 allocs/op
+BenchmarkParse_Lines-14           	    5965	    200097 ns/op	  93.96 MB/s	   99712 B/op	    2131 allocs/op
+BenchmarkParse_Large-14           	     181	   6587476 ns/op	 198.15 MB/s	 4261177 B/op	    1492 allocs/op
+BenchmarkParse_Large-14           	     184	   6424566 ns/op	 203.17 MB/s	 4261177 B/op	    1492 allocs/op
+BenchmarkParse_Large-14           	     183	   6491275 ns/op	 201.09 MB/s	 4261176 B/op	    1492 allocs/op
+BenchmarkWrite_Small-14           	   57632	     20804 ns/op	   35000 B/op	     361 allocs/op
+BenchmarkWrite_Small-14           	   55413	     20953 ns/op	   35000 B/op	     361 allocs/op
+BenchmarkWrite_Small-14           	   57744	     20881 ns/op	   35000 B/op	     361 allocs/op
+BenchmarkWrite_Lines-14           	   34982	     33688 ns/op	   60520 B/op	     540 allocs/op
+BenchmarkWrite_Lines-14           	   35822	     33404 ns/op	   60520 B/op	     540 allocs/op
+BenchmarkWrite_Lines-14           	   35217	     34053 ns/op	   60520 B/op	     540 allocs/op
+BenchmarkEmbed_Small-14           	     982	   1174447 ns/op	 116.06 MB/s	 5168502 B/op	    8403 allocs/op
+BenchmarkEmbed_Small-14           	    1042	   1186168 ns/op	 114.92 MB/s	 5168449 B/op	    8402 allocs/op
+BenchmarkEmbed_Small-14           	    1036	   1163314 ns/op	 117.17 MB/s	 5168277 B/op	    8402 allocs/op
+PASS
+ok  	github.com/ritoon/invoice-bench/go/libs/dotwavehq-go-einvoice	35.885s

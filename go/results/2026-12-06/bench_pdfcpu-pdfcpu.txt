@@ -1,0 +1,22 @@
+go version go1.27.4 darwin/arm64
+goos: darwin
+goarch: arm64
+pkg: github.com/ritoon/invoice-bench/go/libs/pdfcpu-pdfcpu
+cpu: Apple M4 Pro
+BenchmarkEmbedClassic_Small-14    	    2716	    433128 ns/op	 322.72 MB/s	 1489190 B/op	    3704 allocs/op
+BenchmarkEmbedClassic_Small-14    	    2958	    413254 ns/op	 338.24 MB/s	 1501196 B/op	    3704 allocs/op
+BenchmarkEmbedClassic_Small-14    	    2858	    424623 ns/op	 329.18 MB/s	 1481955 B/op	    3704 allocs/op
+BenchmarkExtract_Small-14         	    3789	    347552 ns/op	 428.95 MB/s	  627736 B/op	    3628 allocs/op
+BenchmarkExtract_Small-14         	    3770	    359662 ns/op	 414.51 MB/s	  628127 B/op	    3629 allocs/op
+BenchmarkExtract_Small-14         	    3625	    340638 ns/op	 437.66 MB/s	  628127 B/op	    3629 allocs/op
+BenchmarkExtract_Large-14         	     452	   2567773 ns/op	 430.28 MB/s	 4066441 B/op	    4438 allocs/op
+BenchmarkExtract_Large-14         	     463	   2513081 ns/op	 439.65 MB/s	 4066530 B/op	    4438 allocs/op
+BenchmarkExtract_Large-14         	     482	   2522493 ns/op	 438.01 MB/s	 4066523 B/op	    4438 allocs/op
+BenchmarkExtract_Minimum-14       	    5029	    243670 ns/op	 366.26 MB/s	  526226 B/op	    3055 allocs/op
+BenchmarkExtract_Minimum-14       	    4941	    245669 ns/op	 363.28 MB/s	  526229 B/op	    3055 allocs/op
+BenchmarkExtract_Minimum-14       	    4683	    243753 ns/op	 366.13 MB/s	  526229 B/op	    3055 allocs/op
+BenchmarkEmbed_Small-14           	    2808	    424889 ns/op	 320.81 MB/s	 1513376 B/op	    3762 allocs/op
+BenchmarkEmbed_Small-14           	    2799	    422776 ns/op	 322.42 MB/s	 1519585 B/op	    3762 allocs/op
+BenchmarkEmbed_Small-14           	    2905	    416273 ns/op	 327.45 MB/s	 1494359 B/op	    3761 allocs/op
+PASS
+ok  	github.com/ritoon/invoice-bench/go/libs/pdfcpu-pdfcpu	18.646s
