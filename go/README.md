@@ -12,7 +12,7 @@ Each folder of `libs/` is an independent Go module, named after the module it me
 ## Usage
 
 ```bash
-./run.sh setup     # ZUGFeRD corpus (sparse) and host PDFs in ../testdata, clone of solarpush/fX
+./run.sh setup     # ZUGFeRD corpus (sparse) and host PDFs in ../testdata, clone of solarpush/fX, KoSIT test suite (../cases/fetch.sh)
 ./run.sh survey    # accuracy on the whole corpus
 ./run.sh cases     # conformance cases of ../cases: confidence score per country
 ./run.sh bench     # benchmarks (COUNT=3, BENCHTIME=1s by default)
