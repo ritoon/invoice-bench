@@ -1,5 +1,5 @@
 // Command report turns the raw outputs of run.sh (bench_*.txt, survey_*.txt
-// and cases_*.jsonl) into the Markdown comparison tables used on the wiki.
+// and cases_*.jsonl) into the Markdown comparison tables of tables.md.
 //
 // Usage: go run . ../results/2026-11-16 > ../results/2026-11-16/tables.md
 package main
@@ -31,7 +31,7 @@ var (
 const zerechnung = "ritoon-zerechnung"
 
 // Display names of the modules (the folders of ../libs, which name the raw
-// outputs), matching the abbreviations used on the wiki.
+// outputs), matching the abbreviations of ../COVERAGE.md.
 var names = map[string]string{
 	"speedata-einvoice":                    "speedata",
 	"andeedotnet-go-xinvoice":              "andee",

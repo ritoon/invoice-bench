@@ -423,7 +423,7 @@ func printAllocs(m map[key]map[string]alloc) {
 	fmt.Println("\nBytes allocated · number of allocations, for one call, after the same result check and a warm-up. Go: `go test -benchmem`, median of the runs. Rust: the harness's global allocator, which counts every `alloc` and `realloc`. Python: `PYTHONMALLOC=malloc` and a counter injected into the process, which counts every `malloc`, Python objects and C extensions included (libxml2, qpdf). TypeScript: growth of the V8 heap and of the ArrayBuffers during the series of calls; V8 does not count its allocations, hence no count, and \"≥\" when a garbage collection ran during the series. In bold: fewest bytes allocated in the column.")
 }
 
-// fmtBytes formats a size in KB and MB (powers of 1024), as on the wiki.
+// fmtBytes formats a size in KB and MB (powers of 1024), as in the Go tables.
 func fmtBytes(b float64) string {
 	switch {
 	case b >= 1000<<20:
