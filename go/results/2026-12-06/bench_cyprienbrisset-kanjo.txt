@@ -1,0 +1,47 @@
+go version go1.27.4 darwin/arm64
+goos: darwin
+goarch: arm64
+pkg: github.com/ritoon/invoice-bench/go/libs/cyprienbrisset-kanjo
+cpu: Apple M4 Pro
+BenchmarkEmbedClassic_Small-14     	    4119	    293203 ns/op	 476.72 MB/s	  695776 B/op	    2787 allocs/op
+BenchmarkEmbedClassic_Small-14     	    4040	    290903 ns/op	 480.49 MB/s	  696660 B/op	    2787 allocs/op
+BenchmarkEmbedClassic_Small-14     	    4156	    293647 ns/op	 476.00 MB/s	  696787 B/op	    2787 allocs/op
+BenchmarkExtract_Small-14          	    3417	    347848 ns/op	 428.59 MB/s	  643177 B/op	    3308 allocs/op
+BenchmarkExtract_Small-14          	    3286	    349541 ns/op	 426.51 MB/s	  643174 B/op	    3308 allocs/op
+BenchmarkExtract_Small-14          	    3487	    346303 ns/op	 430.50 MB/s	  643182 B/op	    3308 allocs/op
+BenchmarkExtract_Large-14          	     436	   2674570 ns/op	 413.10 MB/s	 6492892 B/op	    4014 allocs/op
+BenchmarkExtract_Large-14          	     447	   2673910 ns/op	 413.20 MB/s	 6492826 B/op	    4014 allocs/op
+BenchmarkExtract_Large-14          	     445	   2673699 ns/op	 413.24 MB/s	 6492812 B/op	    4014 allocs/op
+BenchmarkExtract_Minimum-14        	    4774	    249080 ns/op	 358.30 MB/s	  511297 B/op	    2694 allocs/op
+BenchmarkExtract_Minimum-14        	    4868	    248512 ns/op	 359.12 MB/s	  511307 B/op	    2694 allocs/op
+BenchmarkExtract_Minimum-14        	    4856	    249987 ns/op	 357.00 MB/s	  511309 B/op	    2694 allocs/op
+BenchmarkParse_Small-14            	    5128	    237788 ns/op	  55.31 MB/s	  101424 B/op	    2036 allocs/op
+BenchmarkParse_Small-14            	    5121	    236112 ns/op	  55.71 MB/s	  101424 B/op	    2036 allocs/op
+BenchmarkParse_Small-14            	    5042	    235187 ns/op	  55.93 MB/s	  101424 B/op	    2036 allocs/op
+BenchmarkParse_Lines-14            	    3369	    352178 ns/op	  53.39 MB/s	  157936 B/op	    3541 allocs/op
+BenchmarkParse_Lines-14            	    3440	    355440 ns/op	  52.90 MB/s	  157936 B/op	    3541 allocs/op
+BenchmarkParse_Lines-14            	    3332	    361567 ns/op	  52.00 MB/s	  157936 B/op	    3541 allocs/op
+BenchmarkParse_Large-14            	      85	  13143807 ns/op	  99.31 MB/s	 8489115 B/op	    2453 allocs/op
+BenchmarkParse_Large-14            	      90	  13179359 ns/op	  99.04 MB/s	 8489116 B/op	    2453 allocs/op
+BenchmarkParse_Large-14            	      92	  12842715 ns/op	 101.64 MB/s	 8489112 B/op	    2453 allocs/op
+BenchmarkParseValidate_Small-14    	    4497	    271944 ns/op	  48.37 MB/s	  123006 B/op	    2106 allocs/op
+BenchmarkParseValidate_Small-14    	    4447	    268139 ns/op	  49.05 MB/s	  123005 B/op	    2106 allocs/op
+BenchmarkParseValidate_Small-14    	    4538	    270852 ns/op	  48.56 MB/s	  123004 B/op	    2106 allocs/op
+BenchmarkParseValidate_Lines-14    	    3052	    399708 ns/op	  47.04 MB/s	  182139 B/op	    3671 allocs/op
+BenchmarkParseValidate_Lines-14    	    3037	    392276 ns/op	  47.93 MB/s	  182142 B/op	    3671 allocs/op
+BenchmarkParseValidate_Lines-14    	    3108	    395074 ns/op	  47.59 MB/s	  182140 B/op	    3671 allocs/op
+BenchmarkParseValidate_Large-14    	      93	  13030930 ns/op	 100.17 MB/s	 8513386 B/op	    2535 allocs/op
+BenchmarkParseValidate_Large-14    	      93	  13052329 ns/op	 100.01 MB/s	 8513385 B/op	    2535 allocs/op
+BenchmarkParseValidate_Large-14    	      93	  13359577 ns/op	  97.71 MB/s	 8513387 B/op	    2535 allocs/op
+BenchmarkWrite_Small-14            	   12385	     96637 ns/op	  560517 B/op	     826 allocs/op
+BenchmarkWrite_Small-14            	   12174	     98278 ns/op	  560519 B/op	     826 allocs/op
+BenchmarkWrite_Small-14            	   12174	     98392 ns/op	  560519 B/op	     826 allocs/op
+BenchmarkWrite_Lines-14            	    6823	    173741 ns/op	  975837 B/op	    1444 allocs/op
+BenchmarkWrite_Lines-14            	    7094	    174637 ns/op	  975840 B/op	    1444 allocs/op
+BenchmarkWrite_Lines-14            	    6808	    173034 ns/op	  975840 B/op	    1444 allocs/op
+--- FAIL: BenchmarkEmbed_Small
+    harness.go:89: embedded PDF does not round-trip: pdfa: extraction des pièces jointes: extract attachments: validation error (obj#:8): document catalog: catalog Pages: page tree: page obj#11: ColorSpace resource DefaultRGB: color space ICCBased: ICCBased color space profile: check valid: missing xref entry for obj#20 gen#0
+FAIL
+exit status 1
+FAIL	github.com/ritoon/invoice-bench/go/libs/cyprienbrisset-kanjo	43.672s
+FAIL
