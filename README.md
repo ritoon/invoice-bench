@@ -28,7 +28,7 @@ One folder per language, then one folder or adapter per library, named after the
 ## Usage
 
 ```bash
-./run.sh setup     # corpus and host PDFs (through go/run.sh), npm ci, venv, cargo, Maven, dotnet, CMake, Composer, official artifacts
+./run.sh setup     # corpus, host PDFs and KoSIT test suite (through go/run.sh), npm ci, venv, cargo, Maven, dotnet, CMake, Composer, official artifacts
 ./run.sh survey    # accuracy on the corpus, all nine languages
 ./run.sh cases     # conformance cases (cases/): confidence score per country, all nine languages
 ./run.sh bench     # benchmarks, one language after the other

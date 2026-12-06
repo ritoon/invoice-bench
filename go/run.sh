@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Benchmarks of the Go Factur-X ecosystem. See README.md.
 #
-#   ./run.sh setup              fetch the corpus and dependencies, build the host PDFs
+#   ./run.sh setup              fetch the corpus, the KoSIT test suite of ../cases and
+#                               the dependencies, build the host PDFs
 #                               (corpus and host PDFs go to ../testdata, shared by
 #                               every language)
 #   ./run.sh survey [module…]   correctness surveys on the whole corpus
@@ -66,6 +67,9 @@ setup() {
 		git clone --quiet "$FX_URL" .deps/solarpush-fx
 		git -C .deps/solarpush-fx checkout --quiet "$FX_COMMIT"
 	fi
+	# The conformance cases of the xrechnung suite include the official KoSIT
+	# test files, which ../cases/fetch.sh fetches at a pinned commit.
+	(cd ../cases && ./fetch.sh)
 	echo "== host PDFs ($TESTDATA/host.pdf, $TESTDATA/host_classic.pdf)"
 	(cd libs/pdfcpu-pdfcpu && go test -count 1 -run '^(TestMakeHost|TestMakeHostClassic|TestHostsStrict)$' . >/dev/null)
 }
