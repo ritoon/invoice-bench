@@ -28,8 +28,9 @@ SHOW_RES='let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.p
 
 setup() {
 	# No install script runs (also pinned in .npmrc): none of the benchmarked
-	# packages needs one, and @fin.cx/einvoice's postinstall downloads
-	# unpinned Schematron files from GitHub.
+	# packages needs one. (Since 11.3.2, @fin.cx/einvoice no longer downloads
+	# its unpinned Schematron files at postinstall but in an explicit
+	# download-schematron script, which is not run either.)
 	npm ci --ignore-scripts --no-audit --no-fund
 	[ -d ../testdata/corpus/XML-Rechnung ] || echo "corpus missing: run ../go/run.sh setup" >&2
 	[ -f ../testdata/host.pdf ] || echo "host.pdf missing: run ../go/run.sh setup" >&2

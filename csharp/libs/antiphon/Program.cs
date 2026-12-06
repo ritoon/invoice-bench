@@ -1,13 +1,14 @@
-// Antiphon.Invoicing 1.0.0 (Clockwork Otter Foundry, commercial, closed source;
+// Antiphon.Invoicing 1.1.0 (Clockwork Otter Foundry, commercial, closed source;
 // the evaluation licence is free, fully functional, needs no key and has no
 // time limit). The suite is split into packages: a typed EN 16931 model
-// (Antiphon.Invoicing), a CII parser and generator, Factur-X PDF extraction and
-// embedding on PDFsharp 6.2.4, and a layered validator (well-formedness, XSD,
-// Schematron) whose Schematron rule sets are shipped pre-compiled to an
-// intermediate representation run by its own XPath 2 evaluator (no XSLT, no
-// Java). Rule sets used here: CEN EN 16931 CII and KoSIT XRechnung CII. There
-// is no Factur-X profile rule set (FeRD) and no French one; the Peppol CII set
-// is a separate package that no example of the corpus implies.
+// (Antiphon.Invoicing), a CII parser and generator, Factur-X PDF extraction on
+// PdfPig 0.1.16 and embedding on PDFsharp 6.2.4, and a layered validator
+// (well-formedness, XSD, Schematron) whose Schematron rule sets are shipped
+// pre-compiled to an intermediate representation run by its own XPath 2
+// evaluator (no XSLT, no Java). Rule sets used here: CEN EN 16931 CII and
+// KoSIT XRechnung CII. There is no Factur-X profile rule set (FeRD) and no
+// French one; the Peppol CII set is a separate package that no example of the
+// corpus implies.
 //
 // Every call goes through the plain (non-licence) entry points: no licence key
 // is read or checked.
@@ -24,7 +25,7 @@ using Bench;
 using CenCii = Antiphon.Rules.Cen.Cii.RuleSetInfo;
 using XrCii = Antiphon.Rules.XRechnung.Cii.RuleSetInfo;
 
-var lib = new Lib("antiphon", "Antiphon.Invoicing (+ Parsing.Cii, Generation.Cii, Validation.Pipeline, Rules.Cen.Cii, Rules.XRechnung.Cii, Xsd.Cii, Pdf)", "1.0.0");
+var lib = new Lib("antiphon", "Antiphon.Invoicing (+ Parsing.Cii, Generation.Cii, Validation.Pipeline, Rules.Cen.Cii, Rules.XRechnung.Cii, Xsd.Cii, Pdf)", "1.1.0");
 
 // The compiled rule sets are deserialised once, on the first validation (part
 // of first_call_ns), then reused, as a caller would keep them.
@@ -68,7 +69,7 @@ static Findings Summarize(ValidationResult r)
 return Harness.Run(lib, args, h =>
 {
     h.Extract(
-        "FacturXExtractor.ExtractBytes: names factur-x.xml, zugferd-invoice.xml, ZUGFeRD-invoice.xml, xrechnung.xml, order-x.xml (then case-insensitive), PDFsharp 6.2.4, raw bytes",
+        "FacturXExtractor.ExtractBytes: names factur-x.xml, zugferd-invoice.xml, ZUGFeRD-invoice.xml, xrechnung.xml, order-x.xml (then case-insensitive), PdfPig 0.1.16, raw bytes",
         Extract);
     h.Parse("CiiInvoiceParser.Parse(XDocument) → Invoice + elements not carried over (COMFORT content)", Parse);
     h.Validate(

@@ -5,7 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../harness/Harness.csproj" />
-    <PackageReference Include="Balsoft.Hive.EInvoice" Version="[1.1.0]" />
-    <PackageReference Include="Balsoft.Hive.EInvoice.Pdf" Version="[1.1.0]" />
+    <PackageReference Include="Balsoft.Hive.EInvoice" Version="[1.2.3]" />
+    <PackageReference Include="Balsoft.Hive.EInvoice.Pdf" Version="[1.2.3]" />
   </ItemGroup>
 </Project>

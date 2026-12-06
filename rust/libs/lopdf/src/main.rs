@@ -1,4 +1,4 @@
-//! Floor: lopdf 0.47.0, the general-purpose PDF library most Rust Factur-X
+//! Floor: lopdf 0.48.0, the general-purpose PDF library most Rust Factur-X
 //! crates are built on (zugferd-rs, en16931-formats, erechnung-validator,
 //! einvoice), with the invoice extraction written by hand here: load the
 //! document, walk /Root/Names/EmbeddedFiles (with /Kids), take the first file
@@ -7,7 +7,7 @@
 use harness::{Lib, Op};
 use lopdf::{Dictionary, Document, Object};
 
-const LIB: Lib = Lib { lib: "lopdf", pkg: "lopdf", version: "0.47.0" };
+const LIB: Lib = Lib { lib: "lopdf", pkg: "lopdf", version: "0.48.0" };
 
 const NAMES: [&str; 5] = ["factur-x.xml", "zugferd-invoice.xml", "xrechnung.xml", "order-x.xml", "cii.xml"];
 

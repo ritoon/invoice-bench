@@ -1,4 +1,4 @@
-// Balsoft.Hive.EInvoice 1.1.0 + Balsoft.Hive.EInvoice.Pdf 1.1.0 (Balsoft,
+// Balsoft.Hive.EInvoice 1.2.3 + Balsoft.Hive.EInvoice.Pdf 1.2.3 (Balsoft,
 // Apache-2.0): a hand-written EN 16931 model with CII and UBL readers and
 // writers, a validator coded in C# (business rules on the model, no XSD, no
 // schematron) and hybrid PDF creation on PDFsharp 6.2.4.
@@ -10,7 +10,7 @@ using Balsoft.Hive.EInvoice.Reading;
 using Balsoft.Hive.EInvoice.Validation;
 using Bench;
 
-var lib = new Lib("balsoft", "Balsoft.Hive.EInvoice + Balsoft.Hive.EInvoice.Pdf", "1.1.0");
+var lib = new Lib("balsoft", "Balsoft.Hive.EInvoice + Balsoft.Hive.EInvoice.Pdf", "1.2.3");
 
 static byte[] Extract(byte[] pdf) =>
     HybridPdf.ExtractXml(pdf) ?? throw new InvalidDataException("ExtractXml returned null (no embedded XML)");

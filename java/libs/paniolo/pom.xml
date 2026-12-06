@@ -19,19 +19,19 @@
     <dependency>
       <groupId>io.github.nalukit</groupId>
       <artifactId>paniolo</artifactId>
-      <version>1.0.0</version>
+      <version>1.4.0</version>
     </dependency>
     <dependency>
       <groupId>io.github.nalukit</groupId>
       <artifactId>paniolo-facturx</artifactId>
-      <version>1.0.0</version>
+      <version>1.4.0</version>
     </dependency>
     <!-- Optional module: PDF/A conformance through veraPDF (MPL-2.0 side of
          its dual license), picked up by Paniolo.validate on PDF input. -->
     <dependency>
       <groupId>io.github.nalukit</groupId>
       <artifactId>paniolo-pdfa</artifactId>
-      <version>1.0.0</version>
+      <version>1.4.0</version>
     </dependency>
   </dependencies>
 </project>
