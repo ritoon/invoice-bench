@@ -22,12 +22,12 @@
       <version>10.1.0</version>
     </dependency>
     <!-- ph-jaxb only depends on the JAXB API; the implementation is the
-         application's choice. 4.0.6: the version of the JAXB BOM imported by
-         ph-commons-parent-pom 12.1.0, which ph-cii 10.1.0 is built on. -->
+         application's choice. 4.0.9: the latest 4.0.x release (ph-cii 10.1.0
+         is built on ph-commons-parent-pom 12.1.0, whose JAXB BOM is 4.0.6). -->
     <dependency>
       <groupId>org.glassfish.jaxb</groupId>
       <artifactId>jaxb-runtime</artifactId>
-      <version>4.0.6</version>
+      <version>4.0.9</version>
       <scope>runtime</scope>
     </dependency>
   </dependencies>

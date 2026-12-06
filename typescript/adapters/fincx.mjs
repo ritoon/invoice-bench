@@ -1,8 +1,8 @@
 // @fin.cx/einvoice: @xmldom/xmldom + xpath for the XML, pdf-lib for the PDF,
 // EN 16931 / XRechnung / Factur-X rules written in TypeScript. Its Schematron
-// layer needs files that the postinstall script downloads from GitHub (master
-// branches, unpinned): that script is not run here (--ignore-scripts), and
-// EInvoice.validate() does not use that layer anyway.
+// layer needs files that its download-schematron script fetches from GitHub
+// (master branches, unpinned; a postinstall script until 11.3.1): that script
+// is not run here, and EInvoice.validate() does not use that layer anyway.
 import { EInvoice, PDFEmbedder, PDFExtractor, ValidationLevel } from '@fin.cx/einvoice';
 
 const extractor = new PDFExtractor();
@@ -18,7 +18,7 @@ export default {
 		extract: 'new PDFExtractor().extractXml (one reused instance; its console.log calls are silenced)',
 		parse: 'EInvoice.fromXml',
 		validate:
-			'EInvoice.fromXml then validate(BUSINESS, { featureFlags: [EN16931_BUSINESS_RULES, CODE_LIST_VALIDATION] }): EN 16931 / XRechnung / Factur-X rules rewritten in TypeScript (no XSD; the schematron layer depends on files downloaded at postinstall and is not used by validate)',
+			'EInvoice.fromXml then validate(BUSINESS, { featureFlags: [EN16931_BUSINESS_RULES, CODE_LIST_VALIDATION] }): EN 16931 / XRechnung / Factur-X rules rewritten in TypeScript (no XSD; the schematron layer depends on files fetched by a separate download script and is not used by validate)',
 		write: 'EInvoice.fromXml outside the measurement, then exportXml("facturx")',
 		embed: 'new PDFEmbedder().embedXml(pdf, xml, "factur-x.xml", …): pdf-lib attach + save, without XMP or PDF/A metadata',
 	},

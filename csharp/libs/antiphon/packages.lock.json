@@ -4,109 +4,131 @@
     "net11.0": {
       "Antiphon.Invoicing": {
         "type": "Direct",
-        "requested": "[1.0.0, 1.0.0]",
-        "resolved": "1.0.0",
-        "contentHash": "3wxVEI5mlWyCBQScvNzZdSuB/beBH6+UbljSfIUiMKT3Wov0Ql4iMtg1JE29M6Rh/n49jkUldg0WpewDGY8RIA=="
+        "requested": "[1.1.0, 1.1.0]",
+        "resolved": "1.1.0",
+        "contentHash": "HYtLZRTlmoUGwDFHp6VjtH4X2B0D4QrovpK1DUQMQvQoPEt1UuzmD5ebsBArRuLvyqn+ZnEzLZH6Y9ZwJ3urLQ==",
+        "dependencies": {
+          "Antiphon.Invoicing.Licensing": "1.1.0"
+        }
       },
       "Antiphon.Invoicing.Generation.Cii": {
         "type": "Direct",
-        "requested": "[1.0.0, 1.0.0]",
-        "resolved": "1.0.0",
-        "contentHash": "9rYhqlUSphyJLszjSync5yj/JU3GC0wSwX0Hsrl9T1cFHQEeapYzp2Df1kUHEPumORAf/+uI+pt4ugObaq7S8w==",
+        "requested": "[1.1.0, 1.1.0]",
+        "resolved": "1.1.0",
+        "contentHash": "VpWCk8WhE4tz/7bftIrvAK/m/TAyqrjc4UP+y3KDtvS/xzS1j4bq5M9L7IXGNOAPvADlpnQ8l6PWPCW7UnWqrQ==",
         "dependencies": {
-          "Antiphon.Invoicing": "1.0.0",
-          "Antiphon.Invoicing.Licensing": "1.0.0"
+          "Antiphon.Invoicing": "1.1.0",
+          "Antiphon.Invoicing.Licensing": "1.1.0"
         }
       },
       "Antiphon.Invoicing.Parsing.Cii": {
         "type": "Direct",
-        "requested": "[1.0.0, 1.0.0]",
-        "resolved": "1.0.0",
-        "contentHash": "whWPpkiaQa7+XCPSJz/xXXYtoQXRmTOhy15q1AvjTkf2Tr5g9R3Et//CEb98EP8eHCKaeBU8nBltwuhdpMWgfw==",
+        "requested": "[1.1.0, 1.1.0]",
+        "resolved": "1.1.0",
+        "contentHash": "Zdpt6KvxAOmKRMNcLBr5j7XzkackNDf6LelO62P93Eg+vVVVSUZtfLlpnd6JHc40PfUIpYamRMTnnN1jTm/AQw==",
         "dependencies": {
-          "Antiphon.Invoicing": "1.0.0"
+          "Antiphon.Invoicing": "1.1.0",
+          "Antiphon.Invoicing.Licensing": "1.1.0"
         }
       },
       "Antiphon.Invoicing.Pdf": {
         "type": "Direct",
-        "requested": "[1.0.0, 1.0.0]",
-        "resolved": "1.0.0",
-        "contentHash": "HeNbFnOAYKMLuDu9kBApKOwzo+ZPiTy34gXWftqNpnNLuoTOXkyl1Tl7486NzyMjfkB3teuzR4DAt3k0/td/6w==",
+        "requested": "[1.1.0, 1.1.0]",
+        "resolved": "1.1.0",
+        "contentHash": "8jWlZ5GObBtsNWcJq/ozrfP6isv+JR72PO5uKE4o59LNFY5ZrU9Ki0u+0dK6E8XI2JMruRofGzgHLMNTrWlbvg==",
         "dependencies": {
-          "Antiphon.Invoicing.Licensing": "1.0.0",
-          "PdfSharp": "6.2.4"
+          "Antiphon.Invoicing.Licensing": "1.1.0",
+          "PdfPig": "[0.1.16, 0.1.17)",
+          "PdfSharp": "[6.2.4, 6.5.0)",
+          "System.Security.Cryptography.Pkcs": "10.0.13"
         }
       },
       "Antiphon.Invoicing.Rules.Cen.Cii": {
         "type": "Direct",
-        "requested": "[1.0.0, 1.0.0]",
-        "resolved": "1.0.0",
-        "contentHash": "uAF0412Zul6wJvU30yIDM3R4EZXiK4YLcY7+MsYKalnfClf9X+vBIvo4DjLEE+bZMrp3dA+Zd0uHP65VniTQlw==",
+        "requested": "[1.1.0, 1.1.0]",
+        "resolved": "1.1.0",
+        "contentHash": "3WLtjcTR1FOPVS0ms4EorR0IRoIev2+ZOejswNbFroGiFOi43QHjHuFZSgAK3KVnOWvwJEnSZ497o+zhLXwp6A==",
         "dependencies": {
-          "Antiphon.Invoicing.Rules.Ir": "1.0.0"
+          "Antiphon.Invoicing.Licensing": "1.1.0",
+          "Antiphon.Invoicing.Rules.Ir": "1.1.0"
         }
       },
       "Antiphon.Invoicing.Rules.XRechnung.Cii": {
         "type": "Direct",
-        "requested": "[1.0.0, 1.0.0]",
-        "resolved": "1.0.0",
-        "contentHash": "LKCi2LOC2fffRiA450szowA88eKKKlCitMI0dBZcVkamMcvysNsSUISj0aift0fdo6HkD2WbbrHBCQ5YnGPaVQ==",
+        "requested": "[1.1.0, 1.1.0]",
+        "resolved": "1.1.0",
+        "contentHash": "TzewwqRD4+/JjTOPebGgBaGPK/AzWom3NRpzvGRpc2tvYxiqLjAPJ+57XXlEiGKERw72714yah0Pz+SrPGTNTQ==",
         "dependencies": {
-          "Antiphon.Invoicing.Rules.Ir": "1.0.0"
+          "Antiphon.Invoicing.Licensing": "1.1.0",
+          "Antiphon.Invoicing.Rules.Ir": "1.1.0"
         }
       },
       "Antiphon.Invoicing.Validation.Pipeline": {
         "type": "Direct",
-        "requested": "[1.0.0, 1.0.0]",
-        "resolved": "1.0.0",
-        "contentHash": "x0WM7eQ/tJHhSvC7CF8m7H6HGEZvuMf6q1b63U6BAupAiKxCYztA/uQ/CYQwJEyUfB1x6fHCyGxSDpMnj4Qwxg==",
+        "requested": "[1.1.0, 1.1.0]",
+        "resolved": "1.1.0",
+        "contentHash": "0HObJHcTgiApNvKMh9W4MSxw3Dse7pwDkloxMMW+JErmFBLZZPGLWismusnnnkdVSqFv7JwHApYH6HAT55WEwA==",
         "dependencies": {
-          "Antiphon.Invoicing.Licensing": "1.0.0",
-          "Antiphon.Invoicing.Rules.Ir": "1.0.0",
-          "Antiphon.Invoicing.Validation": "1.0.0",
-          "Antiphon.Invoicing.Xsd.Cii": "1.0.0",
-          "Antiphon.Invoicing.Xsd.Ubl": "1.0.0"
+          "Antiphon.Invoicing.Licensing": "1.1.0",
+          "Antiphon.Invoicing.Rules.Ir": "1.1.0",
+          "Antiphon.Invoicing.Validation": "1.1.0",
+          "Antiphon.Invoicing.Xsd.Cii": "1.1.0",
+          "Antiphon.Invoicing.Xsd.Ubl": "1.1.0"
         }
       },
       "Antiphon.Invoicing.Xsd.Cii": {
         "type": "Direct",
-        "requested": "[1.0.0, 1.0.0]",
-        "resolved": "1.0.0",
-        "contentHash": "fFWNk/387hyMjJC3zc54mTXAvBzsazBvvFFHXvSo/dpty1NbxUIlufqQp9dtarM/S/ju7IYbXy/1IYdWvI4oKQ==",
+        "requested": "[1.1.0, 1.1.0]",
+        "resolved": "1.1.0",
+        "contentHash": "wdZvSS2b8ETnBT6wBWOtmfrGJEYwacmA19UhbztWOY2bACnY/7uMcdGR8eW25P45IQlNxAuQ68oBYE+Um+/pVg==",
         "dependencies": {
-          "Antiphon.Invoicing.Xsd.Core": "1.0.0"
+          "Antiphon.Invoicing.Licensing": "1.1.0",
+          "Antiphon.Invoicing.Xsd.Core": "1.1.0"
         }
       },
       "Antiphon.Invoicing.Licensing": {
         "type": "Transitive",
-        "resolved": "1.0.0",
-        "contentHash": "LQICK1XjYBi5V76S6glYuwagB2Kzn6fEhTXMt0iFnMe9HYk2YfZeCrPn0omoHo2BMHRGO6pQ1aiKGulmKbx1/g=="
+        "resolved": "1.1.0",
+        "contentHash": "xz7n5rrFEGOqUkS/0avDmLL7CDhg5eSvHftkyNQTiRRJNuwSCz63tfyCiHYhccoijS+f8bIYSTdhLGjqnsYqtQ=="
       },
       "Antiphon.Invoicing.Rules.Ir": {
         "type": "Transitive",
-        "resolved": "1.0.0",
-        "contentHash": "xsGv876V5Dr5DZKquzIVYXuYfa1mM8trJoIjXcQmPhzy5J6femLqIKOOjQaTmBdDOLsxIRj36WjConcwwuICDw=="
+        "resolved": "1.1.0",
+        "contentHash": "dSuN6XNwhtAAJg8V9PP6mYBnXYu5EHkhI5IF2VEp7xqmPLIiO3nzHY6lSKjCFegJg9QwKgPWHeXP0fXxgMC60Q==",
+        "dependencies": {
+          "Antiphon.Invoicing.Licensing": "1.1.0"
+        }
       },
       "Antiphon.Invoicing.Validation": {
         "type": "Transitive",
-        "resolved": "1.0.0",
-        "contentHash": "uI8CBavqjqDNoXlktxdJp1zPpEaIsi0vC1VBB4IfJiSG9oKaO+SI1uj1HHb4m+JHBms/dqTAdj4ufhTf4Va9pw==",
+        "resolved": "1.1.0",
+        "contentHash": "94/6c7e3VV6K+//syvJR32UJTFJniaWxD3AkythWuwENz6rF7VkxQhYyL01rG3586sn/KfmEieiusKQ5C/ij6Q==",
         "dependencies": {
-          "Antiphon.Invoicing.Rules.Ir": "1.0.0"
+          "Antiphon.Invoicing.Licensing": "1.1.0",
+          "Antiphon.Invoicing.Rules.Ir": "1.1.0"
         }
       },
       "Antiphon.Invoicing.Xsd.Core": {
         "type": "Transitive",
-        "resolved": "1.0.0",
-        "contentHash": "oxG2PIiMDf2Je6O0dU0d2lWB490CkUZz7DWdSVU0EJQZTvfZXXQEHDB8q6gSYXVwzxN7UM0uD+QnaTgsx5HEzQ=="
+        "resolved": "1.1.0",
+        "contentHash": "SUDiQuDJDAgZHq8Y60F0iT+QOhSZW2wF8bYh9WJMA96K7qR/AqCDyEXaCxSyJ02CcqlyRBQ+nMCGHF+PM2CpNA==",
+        "dependencies": {
+          "Antiphon.Invoicing.Licensing": "1.1.0"
+        }
       },
       "Antiphon.Invoicing.Xsd.Ubl": {
         "type": "Transitive",
-        "resolved": "1.0.0",
-        "contentHash": "Noof0iNa0vbvmx4JwexX1zwfD4gw8t49SRYsQG1PfUXD0AtfjLcfsKYhIifYBlOsCs7eTS5HmehB5IsJnlPP3Q==",
+        "resolved": "1.1.0",
+        "contentHash": "mMqxhHNGiChIDgG61SrRIRC1grYXM+Md3k8aQigY3P5kfOqfjl64QvqribR7l/ErojfE8y2W9oNN/fnBzZyEfw==",
         "dependencies": {
-          "Antiphon.Invoicing.Xsd.Core": "1.0.0"
+          "Antiphon.Invoicing.Licensing": "1.1.0",
+          "Antiphon.Invoicing.Xsd.Core": "1.1.0"
         }
+      },
+      "PdfPig": {
+        "type": "Transitive",
+        "resolved": "0.1.16",
+        "contentHash": "qQcbsNMYVY+K5ELptax2S8thNMk0+rSQq3H/KdYj3LLcko8yTCz8y5KIvsKxIyAuTN0ZYNnfsZkM+0EvxTwHVA=="
       },
       "PDFsharp": {
         "type": "Transitive",
@@ -118,8 +140,8 @@
       },
       "System.Security.Cryptography.Pkcs": {
         "type": "Transitive",
-        "resolved": "8.0.1",
-        "contentHash": "CoCRHFym33aUSf/NtWSVSZa99dkd0Hm7OCZUxORBjRB16LNhIEOf8THPqzIYlvKM0nNDAPTRBa1FxEECrgaxxA=="
+        "resolved": "10.0.13",
+        "contentHash": "a+EovgC1fBnwdlQ6cn3j4JFBfKqiFaFvoAhjisOoSvazLAcIznaBzPQP0oYnvccmeXfqUH1KebVZOxSeH6rMaw=="
       },
       "Bench.Harness": {
         "type": "Project"

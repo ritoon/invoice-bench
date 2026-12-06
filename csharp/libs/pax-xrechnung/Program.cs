@@ -1,4 +1,4 @@
-// pax.XRechnung.NET 0.3.3 (ipax77; MIT on NuGet, GPL-3.0 in the repository):
+// pax.XRechnung.NET 0.3.4 (ipax77; MIT on NuGet, GPL-3.0 in the repository):
 // an XRechnung UBL model, writer and validators. For CII it only offers
 // ZugferdXmlValidator, a local validator for ZUGFeRD 2.3.3 / Factur-X 1.07.3
 // EN 16931 (Comfort): the Factur-X 1.07.3 EN16931 XSD (XmlSchemaSet), then the
@@ -10,7 +10,7 @@ using System.Text;
 using Bench;
 using pax.XRechnung.NET;
 
-var lib = new Lib("pax-xrechnung", "pax.XRechnung.NET", "0.3.3");
+var lib = new Lib("pax-xrechnung", "pax.XRechnung.NET", "0.3.4");
 
 static Findings Summarize(InvoiceValidationResult r)
 {

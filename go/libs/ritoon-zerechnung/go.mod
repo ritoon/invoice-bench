@@ -6,7 +6,7 @@ go 1.26
 // local clone instead (see ../zerechnung.sh).
 require (
 	github.com/ritoon/invoice-bench/go/harness v0.0.0
-	github.com/ritoon/zerechnung v0.1.1-0.20261122170638-724b3887e942
+	github.com/ritoon/zerechnung v0.3.0
 )
 
 replace github.com/ritoon/invoice-bench/go/harness => ../../harness

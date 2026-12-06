@@ -1,4 +1,4 @@
-//! en16931 + en16931-formats 0.10.1 (hupe1980/en16931): EN 16931 model and
+//! en16931 + en16931-formats 0.13.0 (hupe1980/en16931): EN 16931 model and
 //! business rules re-implemented in Rust, UBL / CII / ZUGFeRD read and write.
 
 use std::time::{Duration, SystemTime};
@@ -9,7 +9,7 @@ use en16931_formats::zugferd::{self, EmbedOptions, Limits};
 use en16931_formats::{Policy, Received, Recommendation, Syntax};
 use harness::{Findings, Lib};
 
-const LIB: Lib = Lib { lib: "en16931", pkg: "en16931-formats", version: "0.10.1" };
+const LIB: Lib = Lib { lib: "en16931", pkg: "en16931-formats", version: "0.13.0" };
 
 fn extract(pdf: &[u8]) -> Result<Vec<u8>, String> {
     zugferd::extract(pdf, &Limits::default()).map(|x| x.xml).map_err(|e| e.to_string())

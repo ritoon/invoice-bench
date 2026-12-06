@@ -15,14 +15,14 @@ import io.github.nalukit.paniolo.validation.ValidationMessage;
 import io.github.nalukit.paniolo.validation.ValidationResult;
 
 /**
- * Paniolo 1.0.0 (NaluKit/paniolo): EN 16931 model, UBL / CII read and write,
+ * Paniolo 1.4.0 (NaluKit/paniolo): EN 16931 model, UBL / CII read and write,
  * validation with the official artefacts it bundles (KoSIT XRechnung
  * configuration, Factur-X / ZUGFeRD schematrons) on Saxon-HE; paniolo-facturx
  * for the PDF side (PDFBox), paniolo-pdfa for PDF/A conformance (veraPDF).
  */
 public final class Main {
 
-    static final Lib LIB = new Lib("paniolo", "io.github.nalukit:paniolo+paniolo-facturx+paniolo-pdfa", "1.0.0");
+    static final Lib LIB = new Lib("paniolo", "io.github.nalukit:paniolo+paniolo-facturx+paniolo-pdfa", "1.4.0");
 
     /** Thread safe and meant to be shared; rules are compiled lazily by the
      *  first validation (inside first_call_ns). */

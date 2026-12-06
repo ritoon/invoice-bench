@@ -18,7 +18,6 @@ import com.helger.phive.api.executorset.IValidationExecutorSet;
 import com.helger.phive.api.executorset.ValidationExecutorSetRegistry;
 import com.helger.phive.api.result.ValidationResult;
 import com.helger.phive.api.result.ValidationResultList;
-import com.helger.phive.api.validity.IValidityDeterminator;
 import com.helger.phive.en16931.EN16931Validation;
 import com.helger.phive.xml.source.IValidationSourceXML;
 import com.helger.phive.xml.source.ValidationSourceXML;
@@ -26,15 +25,16 @@ import com.helger.phive.xrechnung.XRechnungValidation;
 import com.helger.phive.zugferd.ZugferdValidation;
 
 /**
- * phive 12.3.0 (phax/phive) with the rule packages phive-rules-en16931,
- * phive-rules-xrechnung and phive-rules-zugferd 4.7.1: the official XSD and
- * pre-compiled schematron XSLT run by ph-schematron on Saxon-HE. Validator
+ * phive 13.0.1 (phax/phive) with the rule packages phive-rules-en16931,
+ * phive-rules-xrechnung and phive-rules-zugferd 5.1.0: the official XSD and
+ * pre-compiled schematron XSLT run by ph-schematron; phive-rules 5 runs every
+ * set used here on phoxtrot (phax/phoxtrot), no longer on Saxon-HE. Validator
  * only.
  */
 public final class Main {
 
     static final Lib LIB = new Lib("phive", "com.helger.phive:phive-xml+phive-rules-{en16931,xrechnung,zugferd}",
-            "12.3.0/4.7.1");
+            "13.0.1/5.1.0");
 
     static final Lazy<ValidationExecutorSetRegistry<IValidationSourceXML>> REGISTRY = Lazy.of(v -> {
         ValidationExecutorSetRegistry<IValidationSourceXML> reg = new ValidationExecutorSetRegistry<>();
@@ -87,7 +87,9 @@ public final class Main {
         if (ves == null) {
             throw new IllegalStateException("no validation executor set for " + vesFor(xml));
         }
-        return ValidationExecutionManager.executeValidation(IValidityDeterminator.createDefault(), ves,
+        // phive 13: the default validity determinator is part of the default
+        // ValidationContext used by this overload.
+        return ValidationExecutionManager.executeValidation(ves,
                 ValidationSourceXML.create(new ReadableResourceByteArray("invoice.xml", xml)));
     }
 

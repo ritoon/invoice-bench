@@ -6,4 +6,4 @@ publish.workspace = true
 
 [dependencies]
 harness.workspace = true
-lopdf = { version = "=0.47.0", default-features = false }
+lopdf = { version = "=0.48.0", default-features = false }

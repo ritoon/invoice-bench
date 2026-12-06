@@ -23,11 +23,11 @@
     </dependency>
     <!-- The JAXB implementation is an optional dependency of the validator
          (its pom: jaxb-runtime ${version.jaxb-impl} = 4.0.8, optional); the
-         application has to provide it. -->
+         application has to provide it. 4.0.9: the latest 4.0.x release. -->
     <dependency>
       <groupId>org.glassfish.jaxb</groupId>
       <artifactId>jaxb-runtime</artifactId>
-      <version>4.0.8</version>
+      <version>4.0.9</version>
       <scope>runtime</scope>
     </dependency>
   </dependencies>
