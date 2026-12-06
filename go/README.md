@@ -1,9 +1,6 @@
 # Go Factur-X ecosystem benchmarks
 
-This folder measures the existing Go libraries on the official ZUGFeRD corpus: response time, memory, and accuracy (extraction, parsing, validation, embedding). The results and their analysis are published on the ZeRechnung wiki, in French:
-
-- [Benchmarks](https://github.com/ritoon/zerechnung/wiki/Benchmarks)
-- [Grille de la norme](https://github.com/ritoon/zerechnung/wiki/Grille-de-la-norme) (coverage of the standard)
+This folder measures the existing Go libraries on the official ZUGFeRD corpus: response time, memory, and accuracy (extraction, parsing, validation, embedding). The libraries, their licenses and what they cover of the standard are in [`COVERAGE.md`](COVERAGE.md); the analysis of each campaign sits next to its results, in `results/<date>/ANALYSIS.md` (latest: [2026-11-22](results/2026-11-22/ANALYSIS.md)).
 
 Each folder of `libs/` is an independent Go module, named after the module it measures: the module path without the host, lowercased, with `/` replaced by `-` (`speedata-einvoice` measures github.com/speedata/einvoice). `libs/ritoon-zerechnung` measures [ZeRechnung](https://github.com/ritoon/zerechnung) at the version its `go.mod` requires, or a local clone (see `ZERECHNUNG_DIR` below).
 
@@ -34,16 +31,17 @@ Each command accepts a list of modules, the folder names of `libs/` (`./run.sh b
 | `harness/` | Shared input files and measurement functions (`Extract`, `Bytes`, `Write`, `Embed`, `Survey*`, `Cases`) |
 | `libs/<module>/` | One module per library: benchmarks, `TestSurvey`, `TestCases` for the libraries that validate, sometimes `TestDetail` |
 | `libs/stdlib/` | The floor, with the standard library only: tokenization with `encoding/xml`, memory copy |
-| `report/` | Tool that builds the wiki tables from the raw outputs |
+| `report/` | Tool that builds the Markdown tables (`results/<date>/tables.md`) from the raw outputs |
 | `zerechnung.sh` | Choice of the measured ZeRechnung version (`ZERECHNUNG_DIR`), shared with the cross-language campaign (`../run.sh`) |
-| `results/<date>/` | Raw outputs (`bench_<module>.txt`, `survey_<module>.txt`, `cases_<module>.jsonl`) and tables (`tables.md`) |
+| `results/<date>/` | Raw outputs (`bench_<module>.txt`, `survey_<module>.txt`, `cases_<module>.jsonl`), tables (`tables.md`) and, since 2026-11-22, the analysis of the run (`ANALYSIS.md`) |
+| `COVERAGE.md` | The libraries surveyed, measured or excluded, and what each one covers of the standard (coverage matrix, rules behind the accuracy surveys, features beyond the standard) |
 | `.deps/` | Clone of solarpush/fX, fetched by `./run.sh setup`, not versioned |
 
 The corpus and the host PDFs are shared with the other languages: `./run.sh setup` writes them to [`../testdata`](../testdata), and `FX_TESTDATA` (or `FX_CORPUS` for the corpus alone) points the harness elsewhere.
 
 A single module for all the libraries is impossible: pdfcpu broke its API between versions 0.11 and 0.16, and these libraries use different versions of it.
 
-The raw outputs of the earlier runs were renamed after these folders in ritoon/invoice-bench#4 (`bench_andee.txt` became `bench_andeedotnet-go-xinvoice.txt`). Their content did not change, including the module paths they print, except the `lib` field of the `cases_*.jsonl` records, which names the module (`andee` became `andeedotnet-go-xinvoice`). The tables keep the short names used on the wiki (andee, taha, DCNWS…).
+The raw outputs of the earlier runs were renamed after these folders in ritoon/invoice-bench#4 (`bench_andee.txt` became `bench_andeedotnet-go-xinvoice.txt`). Their content did not change, including the module paths they print, except the `lib` field of the `cases_*.jsonl` records, which names the module (`andee` became `andeedotnet-go-xinvoice`). The tables keep the short names listed in [`COVERAGE.md`](COVERAGE.md#measured-libraries) (andee, taha, DCNWS…).
 
 ## Measured operations
 
@@ -96,7 +94,7 @@ The conformance cases (`TestCases`, `./run.sh cases`) run each validating librar
 
 ## Results of 2026-11-22
 
-Apple M4 Pro on battery, high performance mode (`powermode 2`), Go 1.27.4 for every module. ZeRechnung is measured at commit [`3a3b11a`](https://github.com/ritoon/zerechnung/commit/3a3b11a), over 6 runs; the other libraries over 3. litho moves from v0.0.13 to v0.0.18. The tables are in [`results/2026-11-22/tables.md`](results/2026-11-22/tables.md), with, for each operation, the bytes and the number of allocations of one call (`go test -benchmem`); the analysis is on the [Benchmarks](https://github.com/ritoon/zerechnung/wiki/Benchmarks) wiki page.
+Apple M4 Pro on battery, high performance mode (`powermode 2`), Go 1.27.4 for every module. ZeRechnung is measured at commit [`3a3b11a`](https://github.com/ritoon/zerechnung/commit/3a3b11a), over 6 runs; the other libraries over 3. litho moves from v0.0.13 to v0.0.18. The tables are in [`results/2026-11-22/tables.md`](results/2026-11-22/tables.md), with, for each operation, the bytes and the number of allocations of one call (`go test -benchmem`); the analysis is in [`results/2026-11-22/ANALYSIS.md`](results/2026-11-22/ANALYSIS.md).
 
 - The package is the fastest on every operation, and it allocates the least on each one: 28 KB in 104 allocations to parse a 13 KB invoice, when tokenization alone with `encoding/xml` takes 31 KB and 711; a single 8 KB allocation to write it; 226 KB to embed it into a PDF, against 1.2 MB for pdf0.
 - The full check of a PDF takes 832 µs, against 54.8 µs on 2026-11-16: since PR ritoon/zerechnung#73, it checks the PDF/A requirements across the whole file (every object, page content, fonts, JPEG 2000 images). DCNWS, the next one, takes 1.11 ms.
@@ -138,6 +136,7 @@ The `bench_ritoon-zerechnung.txt` and `survey_ritoon-zerechnung.txt` files measu
 1. Create `libs/<module>/`, named after the module the library publishes (github.com/owner/repo → `owner-repo`, lowercased), with a `go.mod` whose module path is `github.com/ritoon/invoice-bench/go/libs/<module>` and that depends on `github.com/ritoon/invoice-bench/go/harness` through `replace … => ../../harness`.
 2. Write `extract`, `parse`, `validate`, `write` or `embed` functions according to what the library can do, and pass them to the functions of `harness`.
 3. Add a `TestSurvey`, then the folder name to `MODULES` in `run.sh`, and a display name to `names` in `report/main.go`.
+4. Describe the library in [`COVERAGE.md`](COVERAGE.md): a row in the table of measured libraries, and its column in the coverage matrix.
 
 ## Licenses
 
