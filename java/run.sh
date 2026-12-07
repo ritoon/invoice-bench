@@ -6,6 +6,7 @@
 #   ./run.sh cases     [lib…]   conformance cases    -> $OUT/cases_java.jsonl
 #   ./run.sh bench     [lib…]   benchmarks           -> $OUT/bench_java.jsonl
 #   ./run.sh resources [lib…]   CPU time and peak RSS, one JVM per benchmark -> $OUT/resources_java.jsonl
+#   ./run.sh outdated           dependencies and plugins with a newer release (versions-maven-plugin)
 #
 # OUT (default ../results/<date>), COUNT (3) and BENCHTIME (seconds, 1) as in
 # PROTOCOL.md. JAVA_HOME selects the JDK (default: the Homebrew openjdk, since
@@ -52,8 +53,11 @@ export JAVA_HOME
 JAVA=$JAVA_HOME/bin/java
 
 OUT=${OUT:-../results/$(date +%F)}
-mkdir -p "$OUT"
-OUT=$(cd "$OUT" && pwd)
+# outdated writes no results: no results folder for it.
+if [ "${1:-}" != outdated ]; then
+	mkdir -p "$OUT"
+	OUT=$(cd "$OUT" && pwd)
+fi
 export OUT COUNT=${COUNT:-3} BENCHTIME=${BENCHTIME:-1}
 export FX_TESTDATA=${FX_TESTDATA:-$(cd ../testdata && pwd)}
 export FX_ARTEFACTS=${FX_ARTEFACTS:-$PWD/$ART}
@@ -191,6 +195,30 @@ resources() {
 	merge resources "$parts"
 }
 
+# outdated: the dependencies of each module and the plugins of the parent pom
+# that have a newer release (versions-maven-plugin, pinned here; the poms are
+# not changed). Alpha, beta, RC, milestone, preview and snapshot versions are
+# left out, and so are the "Require Maven x" sections of display-plugin-updates
+# (older plugin versions for older Mavens). A long coordinate makes the plugin
+# wrap its version onto the next line: the two lines are joined.
+VERSIONS_PLUGIN=org.codehaus.mojo:versions-maven-plugin:2.26.0
+VERSIONS_IGNORE='(?i).*[-.](alpha|beta|rc|cr|m|ea|tp|preview|snapshot|milestone)[-.]?[0-9]*.*'
+VERSIONS_AWK='
+	/^\[INFO\] --- .* @ [^ ]+ ---$/ { mod = $(NF - 1); skip = 0; next }
+	/Require Maven .* to use the following plugin updates/ { skip = 1 }
+	skip { next }
+	{ line = $0; sub(/^\[[A-Z]+\] +/, "", line) }
+	line ~ / -> / {
+		if (line ~ /^[^ ]+ -> [^ ]+$/) line = prev " " line
+		if (mod != "") { print "== outdated " mod; mod = "" }
+		print "   " line
+	}
+	{ prev = line }'
+outdated() {
+	mvn -B -N "$VERSIONS_PLUGIN:display-plugin-updates" "-Dmaven.version.ignore=$VERSIONS_IGNORE" | awk "$VERSIONS_AWK"
+	mvn -B "$VERSIONS_PLUGIN:display-dependency-updates" "-Dmaven.version.ignore=$VERSIONS_IGNORE" | awk "$VERSIONS_AWK"
+}
+
 cmd=${1:-}
 shift || true
 case "$cmd" in
@@ -199,8 +227,9 @@ survey) each survey "$@" ;;
 cases) each cases "$@" ;;
 bench) each bench "$@" ;;
 resources) resources "$@" ;;
+outdated) outdated ;;
 *)
-	sed -n '2,15p' "$0"
+	sed -n '2,16p' "$0"
 	exit 2
 	;;
 esac

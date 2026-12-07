@@ -8,6 +8,7 @@
 #   ./run.sh bench     [lib…]    benchmarks            -> $OUT/bench_typescript.jsonl
 #   ./run.sh resources [lib…]    CPU and peak memory   -> $OUT/resources_typescript.jsonl
 #   ./run.sh alloc     [lib…]    bytes allocated per call -> $OUT/alloc_typescript.jsonl
+#   ./run.sh outdated            direct dependencies with a newer release (npm outdated)
 #
 # Variables: OUT (../results/<date>), COUNT (3), BENCHTIME (1, seconds).
 # Libraries (all by default): node adapters/index.mjs
@@ -16,8 +17,11 @@ cd "$(dirname "$0")"
 here=$(pwd)
 
 OUT=${OUT:-../results/$(date +%F)}
-mkdir -p "$OUT"
-OUT=$(cd "$OUT" && pwd)
+# outdated writes no results: no results folder for it.
+if [ "${1:-}" != outdated ]; then
+	mkdir -p "$OUT"
+	OUT=$(cd "$OUT" && pwd)
+fi
 export OUT COUNT=${COUNT:-3} BENCHTIME=${BENCHTIME:-1}
 PARTS=$OUT/typescript-parts
 RES_PARTS=$OUT/typescript-res-parts
@@ -143,6 +147,14 @@ alloc() {
 	merge alloc
 }
 
+# outdated: the direct dependencies that have a newer release (npm outdated,
+# which exits with 1 when it lists one; package.json and package-lock.json are
+# not changed). node-zugferd stays on 0.1.1-beta.1, the version tagged latest
+# on npm: its 1.0.0 is still in beta.
+outdated() {
+	npm outdated || true
+}
+
 cmd=${1:-}
 shift || true
 case "$cmd" in
@@ -167,8 +179,12 @@ alloc)
 	need
 	alloc "$@"
 	;;
+outdated)
+	need
+	outdated
+	;;
 *)
-	sed -n '2,13p' "$0"
+	sed -n '2,14p' "$0"
 	exit 2
 	;;
 esac

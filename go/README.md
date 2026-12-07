@@ -18,6 +18,7 @@ Each folder of `libs/` is an independent Go module, named after the module it me
 ./run.sh bench     # benchmarks (COUNT=3, BENCHTIME=1s by default)
 ./run.sh report    # Markdown tables in results/<date>/tables.md
 ./run.sh all       # all five in a row
+./run.sh outdated  # direct requirements of each module that have a newer release (nothing is changed)
 ```
 
 Each command accepts a list of modules, the folder names of `libs/` (`./run.sh bench mgilbir-pdf0 gotenberg-litho`). The `OUT`, `COUNT` and `BENCHTIME` variables change the output folder, the number of runs and the duration of each benchmark.

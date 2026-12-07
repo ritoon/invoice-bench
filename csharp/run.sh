@@ -6,6 +6,7 @@
 #   ./run.sh cases     [lib…]   conformance cases (../cases) -> $OUT/cases_csharp.jsonl
 #   ./run.sh bench     [lib…]   benchmarks           -> $OUT/bench_csharp.jsonl
 #   ./run.sh resources [lib…]   CPU time and peak RSS, one process per benchmark -> $OUT/resources_csharp.jsonl
+#   ./run.sh outdated  [lib…]   packages with a newer release on nuget.org (dotnet list package --outdated)
 #
 # OUT (default ../results/<date>), COUNT (3) and BENCHTIME (seconds, 1) as in
 # PROTOCOL.md. Each library program writes $OUT/csharp-parts/<kind>_<lib>.jsonl
@@ -27,8 +28,11 @@ BENCHES=(Extract_Small Extract_Large Extract_Minimum Extract_Extended Parse_Smal
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 DOTNET_CLI_UI_LANGUAGE=en
 
 OUT=${OUT:-../results/$(date +%F)}
-mkdir -p "$OUT"
-OUT=$(cd "$OUT" && pwd)
+# outdated writes no results: no results folder for it.
+if [ "${1:-}" != outdated ]; then
+	mkdir -p "$OUT"
+	OUT=$(cd "$OUT" && pwd)
+fi
 export OUT COUNT=${COUNT:-3} BENCHTIME=${BENCHTIME:-1}
 FX_TESTDATA=$(cd ../testdata && pwd)
 ART=$(pwd)/.artefacts
@@ -195,6 +199,29 @@ resources() {
 	merge resources "$parts"
 }
 
+# outdated: for each library, the packages its project references that have a
+# newer release on nuget.org (dotnet list package --outdated; the projects and
+# their lock files are not changed). A package pinned to a pre-release is
+# compared with the newer pre-releases (--include-prerelease), the others with
+# the stable releases only. PDFsharp stays on 6.2.4, its last MIT release
+# (6.5.0 and later are AGPL-3.0-only). A library with nothing newer prints
+# nothing.
+outdated() {
+	local l out
+	for l in $(libs "$@"); do
+		out=$(cd "libs/$l" && {
+			dotnet list package --outdated
+			if grep -q 'Version="\[[^]]*-' ./*.csproj; then
+				echo "#prerelease"
+				dotnet list package --outdated --include-prerelease
+			fi
+		} | awk '$1 == "#prerelease" { pre = 1; next }
+			$1 == ">" && (index($4, "-") > 0) == pre { print "   " $2 " " $4 " -> " $5 }') ||
+			out="   dotnet list package failed"
+		[ -z "$out" ] || printf '== outdated %s\n%s\n' "$l" "$out"
+	done
+}
+
 cmd=${1:-}
 shift || true
 case "$cmd" in
@@ -203,8 +230,9 @@ survey) each survey "$@" ;;
 cases) each cases "$@" ;;
 bench) each bench "$@" ;;
 resources) resources "$@" ;;
+outdated) outdated "$@" ;;
 *)
-	sed -n '2,15p' "$0"
+	sed -n '2,16p' "$0"
 	exit 2
 	;;
 esac
