@@ -33,6 +33,9 @@ jobs:
             echo "$files"
             exit 1
           fi
+      - name: C libraries of the Go modules
+        # wudi/pdfkit links jbig2dec through cgo (go/README.md, Requirements).
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libjbig2dec0-dev pkg-config
       - name: go vet
         env:
           GOFLAGS: -mod=mod
