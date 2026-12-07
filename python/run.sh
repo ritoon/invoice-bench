@@ -7,6 +7,7 @@
 #   ./run.sh bench     [lib…]    benchmarks            -> $OUT/bench_python.jsonl
 #   ./run.sh resources [lib…]    CPU and peak memory   -> $OUT/resources_python.jsonl
 #   ./run.sh alloc     [lib…]    allocations per call  -> $OUT/alloc_python.jsonl
+#   ./run.sh outdated            pinned packages with a newer release (pip list --outdated)
 #
 # Variables: OUT (../results/<date>), COUNT (3), BENCHTIME (1, seconds), PYTHON (python3.13).
 set -euo pipefail
@@ -77,8 +78,15 @@ survey | cases | bench | resources | alloc)
 	# reads its own CPU time and peak RSS.
 	"$VENV/bin/python" -I harness.py "$cmd" "$@"
 	;;
+outdated)
+	need
+	# requirements.txt freezes the measured libraries and all their
+	# dependencies: each one with a newer release is listed (pip is the venv's
+	# own, not pinned). saxonche is also the SaxonC-HE release of ../cpp.
+	"$VENV/bin/python" -m pip list --outdated --exclude pip --disable-pip-version-check
+	;;
 *)
-	sed -n '2,11p' "$0"
+	sed -n '2,12p' "$0"
 	exit 2
 	;;
 esac

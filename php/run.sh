@@ -6,6 +6,7 @@
 #   ./run.sh cases     [lib…]    conformance cases (../cases) -> $OUT/cases_php.jsonl
 #   ./run.sh bench     [lib…]    benchmarks             -> $OUT/bench_php.jsonl
 #   ./run.sh resources [lib…]    CPU time and peak RSS  -> $OUT/resources_php.jsonl
+#   ./run.sh outdated            packages with a newer release, both environments (composer outdated)
 #
 # Variables: OUT (../results/<date>), COUNT (3), BENCHTIME (1, seconds), PHP (php), COMPOSER (composer),
 # PHP_OPTS (php -d flags of every measuring process, default below), FX_TMP (scratch dir for path-based APIs).
@@ -66,8 +67,17 @@ survey | cases | bench | resources)
 	# shellcheck disable=SC2086 # PHP_OPTS is a list of flags
 	"$PHP_BIN" $PHP_OPTS harness.php "$cmd" "$@"
 	;;
+outdated)
+	need
+	# Direct dependencies, then transitive ones (composer.json and the locks
+	# are not changed), with the platform flag of COMPOSER_FLAGS.
+	for env in . invoicesuite; do
+		echo "== outdated $([ "$env" = . ] && echo main || echo "$env") environment"
+		"$COMPOSER" outdated --no-interaction --no-plugins --no-scripts --ignore-platform-req=php+ --working-dir="$env"
+	done
+	;;
 *)
-	sed -n '2,11p' "$0"
+	sed -n '2,12p' "$0"
 	exit 2
 	;;
 esac

@@ -89,6 +89,7 @@ These two measurements come from a separate pass, `resources`: one process per l
 ./run.sh bench     [lib…]   # benchmarks
 ./run.sh alloc     [lib…]   # allocations per call (TypeScript, Python, Rust)
 ./run.sh resources [lib…]   # CPU time and peak memory, one process per benchmark
+./run.sh outdated           # pinned dependencies that have a newer release (nothing is changed, nothing written to $OUT)
 ```
 
 Variables: `OUT` (default `../results/$(date +%F)`), `COUNT` (3), `BENCHTIME` (1). Files written to `$OUT`:
