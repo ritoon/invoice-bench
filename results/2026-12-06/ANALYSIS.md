@@ -146,7 +146,7 @@ Commit `2437608` moved every library to its latest release. In the eight other l
 
 The Go libraries of the Go campaign (speedata, litho) are covered in [its analysis](../../go/results/2026-12-06/ANALYSIS.md#library-updates).
 
-None of these updates changes a first place. Antiphon was the fastest C# extractor on 2026-11-22 (78.6 µs of CPU in the `resources` pass); International.EInvoicing (78.9 µs) now is. The `COVERAGE.md` notes of the updated libraries still describe the previous versions.
+None of these updates changes a first place. Antiphon was the fastest C# extractor on 2026-11-22 (78.6 µs of CPU in the `resources` pass); International.EInvoicing (78.9 µs) now is. The `COVERAGE.md` note of each language describes the updated versions.
 
 ## Libraries whose version did not change
 

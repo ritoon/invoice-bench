@@ -44,7 +44,7 @@ The `package/file.py:line` paths below are relative to
 | getafix 0.5.0 | 6 (six exceptions, no rule detected) | 20 | 104 |
 | zugferd-pdf 0.1.2 | — | — | 104 |
 | erechnung 0.3.0 | — | — | — |
-| mcp-einvoicing-de 0.11.4 | 2 (FX-SCH-A-000571 ×2) | 20 | 104 |
+| mcp-einvoicing-de 0.11.5 | 2 (FX-SCH-A-000571 ×2) | 20 | 104 |
 | saxonche + official XSLT | **6** (BR-CL-25 ×2, CII-SR-465 ×4) | — | — |
 
 "—": the operation does not exist in the library (nothing is written to
@@ -200,9 +200,9 @@ MIT, latest release 2026-08-28, 116 downloads/month.
   (`adapters/erechnung.py`). `erechnung/validation.py` only checks the
   Python input data (IBAN, country, dates…).
 
-### mcp-einvoicing-de 0.11.4 (+ mcp-einvoicing-core 1.35.0)
+### mcp-einvoicing-de 0.11.5 (+ mcp-einvoicing-core 1.37.0)
 
-Apache-2.0, latest release 2026-09-12, 287 downloads/month (core:
+Apache-2.0, latest release 2026-11-22, 287 downloads/month (core:
 1,582). An MCP server; only the library layer is used.
 
 - Parsing / writing: `ZUGFeRDCIIParser`, `ZUGFeRDCIISerializer`,
@@ -212,7 +212,7 @@ Apache-2.0, latest release 2026-09-12, 287 downloads/month (core:
   byte for byte).
 - Local validation `invoice_validate`: bundled XSLT run by
   saxonche (`mcp_einvoicing_de/validators/schematron.py:69-84`,
-  `tools/invoice_validate.py:172-195`). EN 16931 profile: FeRD XSLT
+  `tools/invoice_validate.py:176-199`). EN 16931 profile: FeRD XSLT
   Factur-X **1.09.2** (file header; the docstring at line 10 still says
   1.08). XRECHNUNG: CEN EN 16931 CII (compiled by SchXslt 1.10.1, from the
   KoSIT 2026-08-31 configuration, hence CEN **1.3.16**) then
@@ -220,15 +220,19 @@ Apache-2.0, latest release 2026-09-12, 287 downloads/month (core:
   3.0.2", same rule identifiers as the official 2.6.0 artifact
   (39 BR-DE, 7 BR-DEX, 6 BR-TMP, 22 PEPPOL-EN16931) but the file is not
   byte-for-byte identical. Only fatal/error results count.
-- Cost: `_run_one_stylesheet` (`tools/invoice_validate.py:278`) builds
+- Cost: `_run_one_stylesheet` (`tools/invoice_validate.py:282`) builds
   a new validator on every call, hence a new `PySaxonProcessor`
   and a recompilation of the stylesheet (`mcp_einvoicing_core/schematron.py:381-384`):
   ~0.1 to 0.2 s per validation, which is the real cost of the API.
 - Network: remote KoSIT validation (`validators/kosit.py`, httpx) has been
   disabled by default since 0.11 (`cloud_validate=False`,
-  `tools/invoice_validate.py:40` reads `EINVOICING_DE_KOSIT_ENABLE`).
+  `tools/invoice_validate.py:44` reads `EINVOICING_DE_KOSIT_ENABLE`).
   The adapter forces this variable to `0` before the import and checks
-  `validator_used == "local_schematron"` on every call.
+  `validator_used == "local_schematron"` on every call. Since 0.11.5 the
+  package has no built-in endpoint: opting in without
+  `EINVOICING_DE_KOSIT_VALIDATOR_URL` returns an error instead of calling
+  `validator.kosit.de` (`validators/kosit.py:42-53`,
+  `tools/invoice_validate.py:405-412`).
 - No use of the XSD found in the DE package; no hybrid PDF
   check (`PDFEmbedder.identify` only reads the XMP).
 
@@ -307,7 +311,7 @@ Things to know when reading the numbers:
 | getafix | 0.5.0 | Apache-2.0 | 2026-11-10 | 2,092/month | yes (20/26) | yes | no | yes (path only) | partial (attachment without XMP or PDF/A-3) | no | partial (89 of the 223 CEN BR rules, no BR-CL or CII-SR) | 5 profiles (Factur-X 1.08); EXTENDED: 16 BR-FXEXT rules | no | no | no | no | tagic, pypdf |
 | zugferd-pdf | 0.1.2 | MIT | 2026-08-25 | 97/month | no | yes (in-house model) | no | yes | yes (adds an sRGB OutputIntent and a PDF/A-3U XMP) | no | no (BR-DEC-23, BT-112 decimals) | BT-24 list only | no | no | no | partial (home-made checks, false positives on XMP in attributes) | pikepdf, pypdf, lxml, reportlab |
 | erechnung | 0.3.0 | MIT | 2026-08-28 | 116/month | no | yes (EN 16931, XRechnung 3.0) | no | no | no (draws its own PDF, attached by factur-x) | no | no (input data only) | no | no | no | no | no | reportlab, factur-x, pikepdf, lxml, pillow |
-| mcp-einvoicing-de | 0.11.4 | Apache-2.0 | 2026-09-12 | 287/month (core 1,582) | yes (20/26, strict model) | yes (lossy) | yes (parser, serializer, CEN UBL and XRechnung UBL XSLT) | yes | yes (pikepdf, pdfaid XMP, sRGB OutputIntent) | no | FeRD Factur-X 1.09.2 XSLT (EN 16931) or CEN CII 1.3.16 (XRECHNUNG) via saxonche, offline | FeRD XSLT for the 5 profiles via saxonche | no | KoSIT XRechnung 3.0.2 XSLT, schematron 2.6.0 via saxonche | no (22 PEPPOL-EN16931 rules carried over by XRechnung) | no | saxonche (97 MB native), pikepdf, pydantic, httpx, fastmcp, cryptography; remote KoSIT optional, disabled |
+| mcp-einvoicing-de | 0.11.5 | Apache-2.0 | 2026-11-22 | 287/month (core 1,582) | yes (20/26, strict model) | yes (lossy) | yes (parser, serializer, CEN UBL and XRechnung UBL XSLT) | yes | yes (pikepdf, pdfaid XMP, sRGB OutputIntent) | no | FeRD Factur-X 1.09.2 XSLT (EN 16931) or CEN CII 1.3.16 (XRECHNUNG) via saxonche, offline | FeRD XSLT for the 5 profiles via saxonche | no | KoSIT XRechnung 3.0.2 XSLT, schematron 2.6.0 via saxonche | no (22 PEPPOL-EN16931 rules carried over by XRechnung) | no | saxonche (97 MB native), pikepdf, pydantic, httpx, fastmcp, cryptography; remote KoSIT optional, disabled |
 | saxonche + official XSLT (reference) | 13.1.1; CEN 1.3.17; KoSIT 2.6.0 | MPL-2.0 | 2026-10-27 | 1,978,505/month | — | — | no (CII XSLT only) | — | — | no (CEN does not provide a CII XSD) | official CEN 1.3.17 XSLT via Saxon (223 BR, 589 CII-SR/CII-DT) | no | no | official KoSIT 2.6.0 XSLT via Saxon, KoSIT levels | no (22 PEPPOL-EN16931 rules via XRechnung) | no | native saxonche (no JVM); artifacts downloaded by `run.sh setup` |
 
 Downloads: pypistats, last 30 days as of 2026-11-17. Licenses and

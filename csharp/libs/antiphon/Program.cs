@@ -1,6 +1,8 @@
 // Antiphon.Invoicing 1.1.0 (Clockwork Otter Foundry, commercial, closed source;
-// the evaluation licence is free, fully functional, needs no key and has no
-// time limit). The suite is split into packages: a typed EN 16931 model
+// the evaluation licence is free and fully functional; without a key, each
+// version builds for 45 days from its release date, then 15 more days with a
+// warning, after which the build fails: see csharp/COVERAGE.md). The suite is
+// split into packages: a typed EN 16931 model
 // (Antiphon.Invoicing), a CII parser and generator, Factur-X PDF extraction on
 // PdfPig 0.1.16 and embedding on PDFsharp 6.2.4, and a layered validator
 // (well-formedness, XSD, Schematron) whose Schematron rule sets are shipped
@@ -11,7 +13,8 @@
 // corpus implies.
 //
 // Every call goes through the plain (non-licence) entry points: no licence key
-// is read or checked.
+// is read or checked at run time. The build-time check of
+// Antiphon.Invoicing.Licensing runs as an anonymous evaluation.
 
 using System.Text;
 using System.Xml.Linq;

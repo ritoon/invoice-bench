@@ -4,7 +4,7 @@ Go bench of [`go/`](README.md): one module per library, the shared harness in `h
 
 These notes come from the coverage grid of the Factur-X standard that the ZeRechnung wiki keeps, in French ([Grille de la norme](https://github.com/ritoon/zerechnung/wiki/Grille-de-la-norme)). Each library was rated on the criteria of that grid, which its section "La grille de la norme" defines with their sources: X for the XML data (CII, EN 16931), P for the PDF/A-3 container, R and W for reading and writing, FR, DE and UK for the national rules, N for the non-functional criteria. The other languages follow the columns of [`PROTOCOL.md`](../PROTOCOL.md#coverage-of-the-standard) instead; the two meet in the [Enforced standards](../README.md#enforced-standards) table of the README and in [`site/standards.json`](../site/standards.json), where ZeRechnung is the only Go library so far.
 
-The libraries were read in mid-November 2026, at the versions below, and the matrix was not rated again since; the campaign of 2026-11-22 measured the same versions, except litho v0.0.18. What the benches measured later is in [`go/README.md`](README.md): the accuracy on the corpus of each run in `results/<date>/tables.md`, the confidence score per country in [Confidence by country](README.md#confidence-by-country), the analysis of the campaign of 2026-11-22 in [`results/2026-11-22/ANALYSIS.md`](results/2026-11-22/ANALYSIS.md).
+The libraries were read in mid-November 2026 and the matrix was rated at those versions. speedata and litho were read again in December 2026, at the versions that commit `2437608` installed (v0.1.1 and v0.0.24), and their cells were updated; the twelve others are still at the versions read in November, which the campaigns of 2026-11-22 and 2026-12-06 measured. What the benches measured later is in [`go/README.md`](README.md): the accuracy on the corpus of each run in `results/<date>/tables.md`, the confidence score per country in [Confidence by country](README.md#confidence-by-country), the analysis of each campaign next to its results, the latest in [`results/2026-12-06/ANALYSIS.md`](results/2026-12-06/ANALYSIS.md).
 
 These notes were first published on the ZeRechnung wiki and moved here, translated, when ZeRechnung stopped keeping comparisons with other libraries ([ritoon/zerechnung#223](https://github.com/ritoon/zerechnung/issues/223)).
 
@@ -19,7 +19,7 @@ The abbreviations are the names used in the tables of `go/` (`go/report`); the m
 
 | Abbr. | Module | Repository | License | Version read (date) | ★ | Scope |
 |---|---|---|---|---|---|---|
-| speedata | `speedata-einvoice` | [speedata/einvoice](https://github.com/speedata/einvoice) | BSD-3 | v0.0.23 (2026-10-19) | 16 | CII/UBL model, EN 16931 validation in Go, no PDF |
+| speedata | `speedata-einvoice` | [speedata/einvoice](https://github.com/speedata/einvoice) | BSD-3 | v0.1.1 (2026-12-03) | 16 | CII/UBL model, EN 16931 validation in Go, no PDF |
 | andee | `andeedotnet-go-xinvoice` | [andeedotnet/go-xinvoice](https://github.com/andeedotnet/go-xinvoice) + [go-xinvoice-pdf](https://github.com/andeedotnet/go-xinvoice-pdf) | MIT | v0.1.4 (2026-07-02) | 0 | Model, ~254 rules, PDF embedding through pdfcpu; geared to XRechnung |
 | dotwave | `dotwavehq-go-einvoice` | [dotwavehq/go-einvoice](https://github.com/dotwavehq/go-einvoice) | AGPL-3.0 | v0.7.1 (2026-11-14) | 10 | Model, PDF embedding through pdfcpu, no built-in validation |
 | gobl.de | `invopop-gobl.de.xinvoice` | [invopop/gobl.de.xinvoice](https://github.com/invopop/gobl.de.xinvoice) | Apache-2.0 | v0.0.10 (2026-11-11) | 2 | GOBL ↔ CII conversion (ZUGFeRD, XRechnung), no PDF |
@@ -27,7 +27,7 @@ The abbreviations are the names used in the tables of `go/` (`go/report`); the m
 | papierleicht | `papierleicht-go-e-rechnung-validator` | [papierleicht/go-e-rechnung-validator](https://github.com/papierleicht/go-e-rechnung-validator) | MPL-2.0 | v0.1.0 (2026-11-15) | 1 | Validator: official XSD and schematrons run as XSLT in pure Go |
 | DCNWS | `dcnws-invoicekit.go` | [DCNWS/invoicekit.go](https://github.com/DCNWS/invoicekit.go) | MIT | v0.2.13 (2026-11-10) | 0 | Full toolkit, zero dependencies, Go 1.27 |
 | pdf0 | `mgilbir-pdf0` | [mgilbir/pdf0](https://github.com/mgilbir/pdf0) + [formalis](https://github.com/mgilbir/formalis) | MIT | v0.9.1 / v0.3.1 (2026-11-08) | 0 | PDF engine with a native PDF/A validator, Factur-X validation, Go 1.27 |
-| litho | `gotenberg-litho` | [gotenberg/litho](https://github.com/gotenberg/litho) | AGPL-3.0 + CLA | v0.0.13 (2026-11-16) | 10 | Full PDF/A engine, remediation, Factur-X validation, Go 1.27.3 |
+| litho | `gotenberg-litho` | [gotenberg/litho](https://github.com/gotenberg/litho) | AGPL-3.0 + CLA | v0.0.24 (2026-11-30) | 10 | Full PDF/A engine, remediation, Factur-X validation, Go 1.27.3 |
 | kanjo | `cyprienbrisset-kanjo` | [cyprienbrisset/kanjo](https://github.com/cyprienbrisset/kanjo) | BSL 1.1 | v0.3.2 (2026-09-17) | 0 | Multi-format toolkit (CII, UBL, FatturaPA, EDIFACT) |
 | taha | `tahayassine-facturx-go` | [tahayassine/facturx-go](https://github.com/tahayassine/facturx-go) | MIT | v0.1.0 (2026-05-08) | 0 | Rich model (168 BT/BG), generates a new PDF |
 | fX | `solarpush-fx` | [solarpush/fX](https://github.com/solarpush/fX) | AGPL-3.0 | v1.4.0 (2026-07-04) | 12 | Application (CLI, server) generating PDFs through Typst |
@@ -58,28 +58,30 @@ In the first four tables, the columns are sorted by decreasing score, from left 
 
 ### XML data
 
-| | ZeRechnung | litho | pdf0 | papierleicht | speedata | DCNWS | kanjo | angelo | gobl.de | taha | andee | fX | dotwave |
+| | ZeRechnung | litho | speedata | pdf0 | papierleicht | DCNWS | kanjo | angelo | gobl.de | taha | andee | fX | dotwave |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | X1 CII D22B/D16B | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ | ✅ |
-| X2 MINIMUM | ✅ | ✅ | ✅ | ❌ | ✅ | 🟡 | 🟡 | ✅ | ? | 🟡 | ❌ | ❌ | ❌ |
-| X3 BASIC WL | ✅ | ✅ | ✅ | ❌ | ✅ | 🟡 | 🟡 | ✅ | ? | 🟡 | ❌ | ❌ | ❌ |
+| X2 MINIMUM | ✅ | ✅ | ✅ | ✅ | ❌ | 🟡 | 🟡 | ✅ | ? | 🟡 | ❌ | ❌ | ❌ |
+| X3 BASIC WL | ✅ | ✅ | ✅ | ✅ | ❌ | 🟡 | 🟡 | ✅ | ? | 🟡 | ❌ | ❌ | ❌ |
 | X4 BASIC | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ❌ | ❌ | ❌ |
 | X5 EN 16931 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 |
-| X6 EXTENDED | ✅ 1.09.2 | ✅ | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ❌ | 🟡 | ❌ |
+| X6 EXTENDED | ✅ 1.09.2 | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ❌ | 🟡 | ❌ |
 | X7 EXTENDED-CTC-FR | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| X8 XRECHNUNG | ✅ | ✅ | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ? | 🟡 | ? | ✅ | ❌ | 🟡 |
-| X9 BT-24 and detection | ✅ | 🟡 | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| X10 XSD per profile | ✅ 1.09.2, D16B, UBL 2.1 | ✅ | ❌ | ✅ | ❌ | 🟡 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| X11 EN 16931 rules | ✅ CII and UBL, Factur-X 1.09.2 schematrons | ✅ official | ✅ | ✅ official | 🟡 182/200 | ✅ CEN | 🟡 | 🟡 | 🟡 28 | 🟡 60 | 🟡 ~254 | 🟡 | ❌ |
-| X12 Restrictions per profile | ✅ | ✅ | ✅ | ✅ | 🟡 | ❌ | ❌ | ? | ? | ❌ | ❌ | ? | ❌ |
-| X13 Code lists | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | 🟡 | ? | ? | 🟡 | ✅ | 🟡 | 🟡 |
+| X8 XRECHNUNG | ✅ | ✅ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ? | 🟡 | ? | ✅ | ❌ | 🟡 |
+| X9 BT-24 and detection | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| X10 XSD per profile | ✅ 1.09.2, D16B, UBL 2.1 | ✅ | ❌ | ❌ | ✅ | 🟡 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| X11 EN 16931 rules | ✅ CII and UBL, Factur-X 1.09.2 schematrons | ✅ official | 🟡 182/200 | ✅ | ✅ official | ✅ CEN | 🟡 | 🟡 | 🟡 28 | 🟡 60 | 🟡 ~254 | 🟡 | ❌ |
+| X12 Restrictions per profile | ✅ | ✅ | 🟡 | ✅ | ✅ | ❌ | ❌ | ? | ? | ❌ | ❌ | ? | ❌ |
+| X13 Code lists | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ? | ? | 🟡 | ✅ | 🟡 | 🟡 |
 | X14 Arithmetic | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 float64 | ✅ | 🟡 | ✅ | 🟡 | 🟡 | 🟡 float64 | ✅ |
 | X15 Document types | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ? | ? | 🟡 | ✅ | 🟡 | 🟡 |
-| X16 UBL 2.1 | ✅ | ❌ | ? | 🟡 | ✅ | ✅ | ✅ | ? | ✅ | 🟡 | ✅ | ❌ | 🟡 |
-| X17 Attachments BG-24 | ✅ | 🟡 | ? | ? | ✅ | 🟡 | ✅ | ? | ✅ | ✅ | ✅ | ❌ | ❌ |
-| **Score** | **33** | **25** | **23** | **21** | **21** | **19** | **17** | **14** | **13** | **12** | **10** | **2** | **1** |
+| X16 UBL 2.1 | ✅ | ❌ | ✅ | ? | 🟡 | ✅ | ✅ | ? | ✅ | 🟡 | ✅ | ❌ | 🟡 |
+| X17 Attachments BG-24 | ✅ | 🟡 | ✅ | ? | ? | 🟡 | ✅ | ? | ✅ | ✅ | ✅ | ❌ | ❌ |
+| **Score** | **33** | **25** | **24** | **23** | **21** | **19** | **17** | **14** | **13** | **12** | **10** | **2** | **1** |
 
 gopdfattach and pdfcpu treat the XML as an opaque file: the X criteria are outside their scope.
+
+speedata checks the code lists since v0.1.0: the 23 BR-CL assertions of the CEN 1.3.16 CII schematron (pattern EN16931-Codes, generated into `rules/cii_codes.go`; 22 for UBL in `rules/ubl_codes.go`) run on the XML tree that the parser keeps, except on the EXTENDED profile (`parser_cii.go:128-137`). Its X11 count did not change: its Go code checks 182 of the 200 rules of `rules/en16931.go`.
 
 ### PDF container
 
@@ -98,6 +100,8 @@ gopdfattach and pdfcpu treat the XML as an opaque file: the X criteria are outsi
 | **Score** | **20** | **19** | **17** | **13** | **11** | **10** | **9** | **7** | **6** | **6** | **4** | **2** | **−10** |
 
 gobl.de (no PDF) and papierleicht (validator) are outside the scope of P1 to P8. papierleicht does not validate PDF/A (P9 ❌).
+
+litho keeps the ratings of v0.0.13: from v0.0.13 to v0.0.24, its Factur-X validation artifacts (`pkg/internal/compliance/cii_schemas` and `cii_schematron`) did not change, and on the Factur-X path the one change is that the embedded file is compressed with FlateDecode when that makes it smaller (`pkg/internal/mutations/attachments.go:185-213`). The P rows of speedata rate the library, which has no PDF code; the `einvoice validate` command of v0.1.1 checks the XMP, the file name and the `/AF` relationship of a PDF (`cmd/einvoice/hybrid.go`).
 
 ### Reading and writing
 
@@ -129,10 +133,12 @@ gobl.de (no PDF) and papierleicht (validator) are outside the scope of P1 to P8.
 | DE1 XRechnung 3.0.2 (BR-DE) | ✅ 52 CII, 57 UBL, XSD D16B | ✅ | 🟡 26/49 | ? | ❌ | 🟡 23/37 | ? | ? | 🟡 ~22 | ✅ 31 | ✅ | 🟡 31 | 🟡 |
 | DE2 ZUGFeRD 2.4 to 2.5.2 | ✅ 2.5.2 | 🟡 | 🟡 | ? | 🟡 | ? | ? | ? | 🟡 | ✅ | 🟡 | ✅ | ? |
 | DE3 Parity with KoSIT and Mustang | ✅ proven in CI | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | ❌ | ❌ | 🟡 | ✅ proven in CI | 🟡 | 🟡 | ❌ |
-| UK1 Peppol BIS 3.0 | ✅ 94 CII, 294 UBL | ✅ | 🟡 9/84 | ? | 🟡 | 🟡 15/23 | ? | ? | ? | ❌ | 🟡 | ? | ? |
+| UK1 Peppol BIS 3.0 | ✅ 94 CII, 294 UBL | ✅ | 🟡 20/84 | ? | 🟡 | 🟡 15/23 | ? | ? | ? | ❌ | 🟡 | ? | ? |
 | **Score** | **22** | **9** | **8** | **7** | **7** | **6** | **5** | **5** | **3** | **−2** | **−2** | **−3** | **−3** |
 
 FR2/FR3 concern BT-23, the business process type, which carries the billing framework (*cadre de facturation*) of the French reform; FR4 is VAT on debits (*TVA sur les débits*), the option to pay VAT on invoicing rather than on payment.
+
+The counts of speedata are the rules of the CII schematron that its Go code checks: 20 of the 84 rules of `rules/peppol.go` (Peppol BIS 3.0.19) for UK1, 9 before v0.1.0, and 26 of the 49 of `rules/xrechnung_cii.go` for DE1. v0.1.0 also checks nine Peppol rules that exist only in the UBL schematron, PEPPOL-EN16931-P0104 to P0112 (`rules/custom.go:87-134`).
 
 The [conformance cases](README.md#confidence-by-country) of 2026-11-22, which run each library on the documents of [`../cases`](../cases/README.md), give another picture for two cells of the DE1 row: DCNWS raises none of the 31 expected BR-DE rules through `einvoice.Validate` and scores 63 to 64 on the XRechnung parts, while pdf0, called through `formalis.Detect`, which picks the XRechnung validator, raises all 31. The matrix is a reading of the code; the cases measure the call that the bench makes.
 
@@ -147,7 +153,7 @@ The [conformance cases](README.md#confidence-by-country) of 2026-11-22, which ru
 
 ## Accuracy on the corpus
 
-Corpus: [ZUGFeRD/corpus](https://github.com/ZUGFeRD/corpus) (Apache-2.0), 26 valid official CII XML files (folder `XML-Rechnung`, EN 16931 and XRECHNUNG) and 104 valid hybrid PDFs (ZUGFeRD 2.x, Factur-X and FNFE examples, folders `ZUGFeRDv2/correct` and `XML-Rechnung/FX`). The counts come from `TestSurvey` ([`go/README.md`](README.md#measured-operations)) and are in the "Accuracy on the corpus" table of each run, the latest in [`results/2026-11-22/tables.md`](results/2026-11-22/tables.md#accuracy-on-the-corpus). This section gives the rules behind them and their causes, as read on 2026-11-16; the runs of 2026-11-17 (ZeRechnung v0.1.0, litho v0.0.13) and 2026-11-22 give the same counts. ZeRechnung's own tests on this corpus are described on its wiki ([Ce que valide ZeRechnung](https://github.com/ritoon/zerechnung/wiki/Ce-que-valide-ZeRechnung)).
+Corpus: [ZUGFeRD/corpus](https://github.com/ZUGFeRD/corpus) (Apache-2.0), 26 valid official CII XML files (folder `XML-Rechnung`, EN 16931 and XRECHNUNG) and 104 valid hybrid PDFs (ZUGFeRD 2.x, Factur-X and FNFE examples, folders `ZUGFeRDv2/correct` and `XML-Rechnung/FX`). The counts come from `TestSurvey` ([`go/README.md`](README.md#measured-operations)) and are in the "Accuracy on the corpus" table of each run, the latest in [`results/2026-12-06/tables.md`](results/2026-12-06/tables.md#accuracy-on-the-corpus). This section gives the rules behind them and their causes, as read on 2026-11-16; the runs of 2026-11-17 (ZeRechnung v0.1.0, litho v0.0.13), 2026-11-22 and 2026-12-06 give the same counts, except for speedata, whose validation flags 2 files since v0.1.0. ZeRechnung's own tests on this corpus are described on its wiki ([Ce que valide ZeRechnung](https://github.com/ritoon/zerechnung/wiki/Ce-que-valide-ZeRechnung)).
 
 ### Validation: valid invoices flagged as errors
 
@@ -155,8 +161,8 @@ The reference is papierleicht, which runs the official XSD and schematrons and w
 
 | Library | Flagged | Rules involved | Reading |
 |---|---|---|---|
-| speedata | 0/26 | — | Does not check the code lists, hence does not see the 2 outdated addresses |
 | DCNWS | 2/26 | BR-CL-25 | The same 2 invoices as the reference |
+| speedata | 2/26 | BR-CL-25 | The same 2 invoices as the reference; v0.0.23, which did not check the code lists, flagged none |
 | papierleicht (reference) | 6/26 | FX-SCH-A-000571, CII-SR-465 | — |
 | pdf0 / formalis | 6/26 | BR-CL-25, FX-DM-EN16931-0020/0094 | Exactly the same invoices as the reference |
 | ZeRechnung | 6/26 | BR-CL-25, CII-SR-465 | Exactly the same invoices as the reference |
@@ -200,7 +206,7 @@ What the libraries offer beyond the standard:
 
 | Library | Additional features |
 |---|---|
-| speedata | `validate` and `info` CLI with JSON output; UBL credit notes; Peppol detection; IBAN check; user rules (BR-USER); rule generators from the official `.sch` |
+| speedata | `validate` and `info` CLI with JSON output; check of the embedding in a PDF by `einvoice validate` (BR-HYBRID-02 to -15, BR-HYBRID-DE-01 and -02 of Factur-X 1.07.2, in the command only, `cmd/einvoice/hybrid.go`); UBL credit notes; Peppol detection; IBAN check; user rules (BR-USER); rule generators from the official `.sch` |
 | andee | A test that checks the coverage of the rules; fuzzing tests; configurable embedding options (AFRelationship, profile) |
 | dotwave | Reusable CII serializer; UBL reading |
 | gobl.de / gobl.fr.ctc | GOBL pivot model (multi-country); XRechnung and VESID addons; CDAR lifecycle statuses; flows 2, 6 and 10 of the French reform |
@@ -208,7 +214,7 @@ What the libraries offer beyond the standard:
 | papierleicht | CLI with JSON output; test helpers `validatortest.AssertValid`/`AssertInvalid`; official artifacts pinned by SHA-256; KoSIT and Mustang parity badges |
 | DCNWS | `einv` CLI; WebAssembly build; GitHub Action; Factur-X audit (`facturx.Audit`); Peppol BIS 3.0.21 |
 | pdf0 / formalis | PDF/UA, PDF/X, PDF/VT; PAdES signatures; encryption; HTML → PDF/A; Order-X; PDF repair |
-| litho | PAdES signatures (TSA, OCSP, CRL, LTV); PDF/UA; AcroForm forms; Factur-X repair; aggressive PDF/A remediation |
+| litho | PAdES signatures (TSA, OCSP, CRL, LTV); PDF/UA; AcroForm forms; Factur-X repair; aggressive PDF/A remediation; text extraction as Markdown (`pkg/pdf/markdown.go`) |
 | kanjo | CII ↔ UBL conversion with a loss report; FatturaPA; EDIFACT; Order-X; CSV; diff; anonymization; SQLite storage; TUI and Studio interface; HTML export |
 | taha | UBL generation; generation of an invoice PDF (not PDF/A) |
 | fX | CLI; HTTP server with JWT and websocket; S3 storage; OpenAI client; Angular interface; Typst rendering |
