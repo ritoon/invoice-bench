@@ -10,6 +10,7 @@
 #   ./run.sh bench  [module…]   benchmarks (COUNT and BENCHTIME can be overridden)
 #   ./run.sh report             tables in results/<date>/tables.md
 #   ./run.sh all    [module…]   setup + survey + cases + bench + report
+#   ./run.sh outdated [module…] direct requirements with a newer release (nothing is changed)
 #
 # A module is a folder of libs/, named after the Go module it measures
 # (ritoon-zerechnung, pdfcpu-pdfcpu…). Results go to results/<date>/ (OUT can
@@ -132,6 +133,33 @@ bench() {
 	done
 }
 
+# outdated prints, for each module, the direct requirements that have a newer
+# release (go list -m -u; go.mod and go.sum are not changed). Only the measured
+# module is meant to move (go get <module>@latest, then go mod tidy, without
+# -u): pdfcpu stays at the version each library declares (../README.md). fX
+# builds from a clone at FX_COMMIT: it is compared with the tags of its
+# repository. A module with nothing newer prints nothing.
+outdated() {
+	check_modules "$@"
+	local m kept out fx tag
+	for m in $(modules "$@"); do
+		[ "$m" = stdlib ] && continue
+		kept='{{if eq .Path "github.com/pdfcpu/pdfcpu"}} (kept: the version the library declares){{end}}'
+		[ "$m" = pdfcpu-pdfcpu ] && kept=
+		out=$(export GOFLAGS=$(goflags "$m") && cd "libs/$m" &&
+			go list -m -u -f "{{if and (not .Main) (not .Indirect) .Update}}   {{.Path}} {{.Version}} -> {{.Update.Version}}$kept{{end}}" all |
+			sed '/^$/d') || out="   go list failed"
+		if [ "$m" = solarpush-fx ]; then
+			fx=$(export GOFLAGS=$(goflags "$m") && cd "libs/$m" && go list -m -f '{{.Version}}' github.com/solarpush/fx) || true
+			tag=$(git ls-remote --tags --refs "$FX_URL" | sed 's|.*refs/tags/||' | sort -V | tail -1) || true
+			if [ -n "$tag" ] && [ "$tag" != "$fx" ]; then
+				out+="${out:+$'\n'}   github.com/solarpush/fx $fx (clone at ${FX_COMMIT:0:7}) -> $tag"
+			fi
+		fi
+		[ -z "$out" ] || printf '== outdated %s\n%s\n' "$m" "$out"
+	done
+}
+
 report() {
 	local abs
 	abs=$(cd "$OUT" && pwd)
@@ -146,9 +174,10 @@ survey) survey "$@" ;;
 cases) cases "$@" ;;
 bench) bench "$@" ;;
 report) report ;;
+outdated) outdated "$@" ;;
 all) setup && survey "$@" && cases "$@" && bench "$@" && report ;;
 *)
-	sed -n '2,17p' "$0"
+	sed -n '2,20p' "$0"
 	exit 2
 	;;
 esac

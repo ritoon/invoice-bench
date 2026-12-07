@@ -10,6 +10,7 @@
 #   ./run.sh resources [lang…]  CPU time and peak memory, one process per benchmark
 #   ./run.sh report             tables in results/<date>/tables.md
 #   ./run.sh all       [lang…]  all of the above in a row
+#   ./run.sh outdated  [lang…]  pinned dependencies with a newer release (nothing is changed)
 #
 # Languages: go typescript python rust java csharp c cpp php (all by default).
 # Results go to results/<date>/ (OUT can be overridden); COUNT and BENCHTIME as
@@ -23,8 +24,12 @@ here=$(pwd)
 
 LANGS=(go typescript python rust java csharp c cpp php)
 OUT=${OUT:-results/$(date +%F)}
-mkdir -p "$OUT"
-OUT=$(cd "$OUT" && pwd)
+# outdated writes no results: no results folder for it, here or in a
+# language folder (each run.sh skips it too).
+if [ "${1:-}" != outdated ]; then
+	mkdir -p "$OUT"
+	OUT=$(cd "$OUT" && pwd)
+fi
 export OUT COUNT=${COUNT:-3} BENCHTIME=${BENCHTIME:-1}
 
 langs() { if [ $# -gt 0 ]; then echo "$@"; else echo "${LANGS[@]}"; fi; }
@@ -111,6 +116,18 @@ go_resources() {
 	echo "== $out"
 }
 
+# outdated lists, language by language, the pinned dependencies that have a
+# newer release (run.sh outdated of each language folder; nothing is changed).
+# For Go, every module of go/libs, not only ZeRechnung. A language whose check
+# fails (network, missing tool) does not stop the others.
+outdated() {
+	local l
+	for l in $(langs "$@"); do
+		echo "== outdated $l"
+		(cd "$l" && ./run.sh outdated) || echo "   run.sh outdated failed in $l" >&2
+	done
+}
+
 setup() {
 	(cd go && ./run.sh setup)
 	for l in "${LANGS[@]:1}"; do
@@ -149,9 +166,10 @@ survey | cases | bench) each "$cmd" "$@" ;;
 alloc) each alloc "$@" ;;
 resources) resources "$@" ;;
 report) report ;;
+outdated) outdated "$@" ;;
 all) setup && each survey "$@" && each cases "$@" && each bench "$@" && each alloc "$@" && resources "$@" && report ;;
 *)
-	sed -n '2,16p' "$0"
+	sed -n '2,17p' "$0"
 	exit 2
 	;;
 esac

@@ -7,6 +7,7 @@
 #   ./run.sh bench  [lib…]    benchmarks           -> $OUT/bench_cpp.jsonl
 #   ./run.sh resources [lib…] CPU time and peak RSS, one process per benchmark
 #                                                  -> $OUT/resources_cpp.jsonl
+#   ./run.sh outdated         Homebrew formulas and fetched sources with a newer version
 #
 # OUT (default ../results/<date>), COUNT (3) and BENCHTIME (seconds, 1) as in
 # PROTOCOL.md. Each library executable writes $OUT/cpp-parts/<kind>_<lib>.jsonl
@@ -18,10 +19,15 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 LIBS=(kura qpdf podofo poppler-cpp xerces-c pugixml saxonc-he)
+# Homebrew formulas the libraries are built against (CMAKE_PREFIX_PATH).
+FORMULAS=(qpdf podofo poppler xerces-c pugixml freetype jpeg-turbo openjpeg little-cms2 zlib)
 
 OUT=${OUT:-../results/$(date +%F)}
-mkdir -p "$OUT"
-OUT=$(cd "$OUT" && pwd)
+# outdated writes no results: no results folder for it.
+if [ "${1:-}" != outdated ]; then
+	mkdir -p "$OUT"
+	OUT=$(cd "$OUT" && pwd)
+fi
 export OUT COUNT=${COUNT:-3} BENCHTIME=${BENCHTIME:-1}
 
 BUILD=build
@@ -77,7 +83,7 @@ fetch() {
 
 prefixes() {
 	local p out=""
-	for f in qpdf podofo poppler xerces-c pugixml freetype jpeg-turbo openjpeg little-cms2 zlib; do
+	for f in "${FORMULAS[@]}"; do
 		p=$(brew --prefix "$f" 2>/dev/null) && out="$out;$p"
 	done
 	echo "${out#;};$(brew --prefix 2>/dev/null || echo /opt/homebrew)"
@@ -167,6 +173,25 @@ resources() {
 	merge resources cpp-res-parts
 }
 
+# outdated: the formulas of FORMULAS that have a newer version in the local
+# Homebrew taps (brew outdated without its automatic brew update, so that
+# nothing on the machine changes: run brew update first to compare with the
+# latest formulas). Nothing is upgraded.
+# Kura is compared with the tags of its repository. SaxonC-HE has no release
+# feed: ../python pins the same release as saxonche, which its run.sh
+# outdated checks on PyPI.
+outdated() {
+	local out tag latest
+	out=$(HOMEBREW_NO_AUTO_UPDATE=1 brew outdated --formula --verbose "${FORMULAS[@]}" | sed 's/^/   /') || true
+	[ -z "$out" ] || printf '== outdated Homebrew\n%s\n' "$out"
+	tag=${KURA_URL%.tar.gz}
+	tag=${tag##*/}
+	latest=$(git ls-remote --tags --refs "${KURA_URL%%/archive/*}" | sed 's|.*refs/tags/||' | sort -V | tail -1) || true
+	if [ -n "$latest" ] && [ "$latest" != "$tag" ]; then
+		printf '== outdated sources\n   bentopdf-kura %s -> %s\n' "$tag" "$latest"
+	fi
+}
+
 cmd=${1:-}
 shift || true
 case "$cmd" in
@@ -175,8 +200,9 @@ survey) each survey "$@" ;;
 cases) each cases "$@" ;;
 bench) each bench "$@" ;;
 resources) resources "$@" ;;
+outdated) outdated ;;
 *)
-	sed -n '2,16p' "$0"
+	sed -n '2,17p' "$0"
 	exit 2
 	;;
 esac

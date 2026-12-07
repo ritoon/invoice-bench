@@ -8,6 +8,7 @@
 #   ./run.sh alloc  [lib…]    allocations per call -> $OUT/alloc_rust.jsonl
 #   ./run.sh resources [lib…] CPU time and peak RSS, one process per benchmark
 #                                                  -> $OUT/resources_rust.jsonl
+#   ./run.sh outdated [lib…]  pinned crates with a newer release, then Cargo.lock (nothing is changed)
 #
 # OUT (default ../results/<date>), COUNT (3) and BENCHTIME (seconds, 1) as in
 # PROTOCOL.md. Each library binary writes $OUT/rust-parts/<kind>_<lib>.jsonl
@@ -19,8 +20,11 @@ cd "$(dirname "$0")"
 LIBS=(en16931 einvoice-validator erechnung-validator core-invoice zugferd-rs factur-x pdfa pdf-invoice zugferd einvoice lopdf)
 
 OUT=${OUT:-../results/$(date +%F)}
-mkdir -p "$OUT"
-OUT=$(cd "$OUT" && pwd)
+# outdated writes no results: no results folder for it.
+if [ "${1:-}" != outdated ]; then
+	mkdir -p "$OUT"
+	OUT=$(cd "$OUT" && pwd)
+fi
 export OUT COUNT=${COUNT:-3} BENCHTIME=${BENCHTIME:-1}
 export CASES_DIR=${CASES_DIR:-$(cd ../cases && pwd)}
 # lopdf (zugferd-rs, pdf-invoice) parses objects with rayon: one thread, as
@@ -116,6 +120,41 @@ resources() {
 	merge resources rust-res-parts
 }
 
+# crate_latest prints the latest release of crate $1 on crates.io (sparse
+# index), yanked versions and pre-releases left out.
+crate_latest() {
+	local n p
+	n=$(echo "$1" | tr '[:upper:]' '[:lower:]')
+	case ${#n} in
+	1) p=1 ;;
+	2) p=2 ;;
+	3) p=3/${n:0:1} ;;
+	*) p=${n:0:2}/${n:2:2} ;;
+	esac
+	curl -fsS "https://index.crates.io/$p/$n" | grep '"yanked":false' |
+		sed -E 's/^\{"name":"[^"]*","vers":"([^"]+)".*/\1/' | grep -v -- - | sort -V | tail -1
+}
+
+# outdated: for each library, the crates pinned in its Cargo.toml (=x.y.z)
+# that have a newer release, then the updates that Cargo.lock could take within
+# those pins (cargo update --dry-run). Nothing is changed; a library with
+# nothing newer prints nothing.
+outdated() {
+	local l out
+	for l in $(libs "$@"); do
+		out=$(sed -nE 's/^([A-Za-z0-9_-]+) *= *(\{ *version *= *)?"=([^"]+)".*/\1 \3/p' "libs/$l/Cargo.toml" |
+			while read -r name ver; do
+				latest=$(crate_latest "$name")
+				if [ -n "$latest" ] && [ "$latest" != "$ver" ]; then
+					echo "   $name $ver -> $latest"
+				fi
+			done)
+		[ -z "$out" ] || printf '== outdated %s\n%s\n' "$l" "$out"
+	done
+	out=$(cargo update --dry-run --verbose 2>&1 | grep -E '^ +(Updating|Unchanged) [^ ]+ v[0-9].*(->|available)' | sed -E 's/^ +/   /') || true
+	[ -z "$out" ] || printf '== outdated Cargo.lock\n%s\n' "$out"
+}
+
 cmd=${1:-}
 shift || true
 case "$cmd" in
@@ -125,8 +164,9 @@ cases) each cases "$@" ;;
 bench) each bench "$@" ;;
 alloc) each alloc "$@" ;;
 resources) resources "$@" ;;
+outdated) outdated "$@" ;;
 *)
-	sed -n '2,15p' "$0"
+	sed -n '2,16p' "$0"
 	exit 2
 	;;
 esac

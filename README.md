@@ -36,6 +36,7 @@ One folder per language, then one folder or adapter per library, named after the
 ./run.sh resources # CPU time and peak memory, one process per library and per benchmark
 ./run.sh report    # results/<date>/tables.md and env.txt
 ./run.sh all       # all seven in a row
+./run.sh outdated  # pinned dependencies that have a newer release, all nine languages (nothing is changed)
 ```
 
 The Go campaign, ZeRechnung against the 14 other Go libraries, runs on its own:
