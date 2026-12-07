@@ -10,6 +10,7 @@ The repository is maintained by the author of one of the measured libraries, ZeR
 
 - Go 1.26 or newer. With `GOTOOLCHAIN=auto` (set by the script), Go downloads the version a module requires: 1.26.6 for jxsl13, 1.27.0 for DCNWS and pdf0, 1.27.2 for seehuhn, 1.27.3 for litho.
 - git and network access, to fetch the corpus, the dependencies and the clone of solarpush/fX.
+- For wudi/pdfkit, a C compiler, pkg-config and the jbig2dec library (`brew install jbig2dec pkg-config`, or `libjbig2dec0-dev` on Debian and Ubuntu): its `filters` package links jbig2dec through cgo, as `go get` builds it by default. With `CGO_ENABLED=0` it builds a pure Go stub without JBIG2 decoding instead.
 
 ## Usage
 

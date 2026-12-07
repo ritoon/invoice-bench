@@ -58,7 +58,7 @@ cd go && ./run.sh all   # corpus, surveys, conformance cases, measurements, tabl
 
 Requirements:
 
-- Go 1.27, Node 22 and npm, Python 3.13 (Homebrew) and a C compiler for its allocation counter, Rust 1.93, and for zugferd-rs `libxml2` and `libclang`;
+- Go 1.27, Node 22 and npm, Python 3.13 (Homebrew) and a C compiler for its allocation counter, Rust 1.93, for zugferd-rs `libxml2` and `libclang`, and for wudi/pdfkit (Go) `jbig2dec` and pkg-config;
 - Java: JDK 21 or newer (measured with Homebrew's OpenJDK 27; `/usr/bin/java` is only a stub on macOS, `java/run.sh` uses `JAVA_HOME` or `/opt/homebrew/opt/openjdk`) and Maven 3;
 - C#: .NET 11 SDK (`brew install dotnet`); no Java;
 - C and C++: CMake, Ninja, pkg-config and `brew install mupdf qpdf libxml2 libxslt podofo poppler xerces-c pugixml freetype openjpeg jpeg-turbo little-cms2`; SaxonC-HE (official binary) and Kura (sources) are downloaded and pinned by `cpp/run.sh`, for macOS arm64 only;
