@@ -4,10 +4,9 @@
 
 | Library | Valid XML rejected | XML parsed | PDF extracted |
 |---|---|---|---|
-| **ZeRechnung** | 6/26 | 26/26 | 104/104 |
-| DCNWS | 2/26 | 26/26 | 104/104 |
 | andee | 22/26 | 26/26 | 75/104 |
 | angelo | 4/26 | 26/26 | 75/104 |
+| DCNWS | 2/26 | 26/26 | 104/104 |
 | dotwave | — | 26/26 | 75/104 |
 | fX | 26/26 | 26/26 | 75/104 |
 | gobl.de | 20/26 | 26/26 | — |
@@ -19,12 +18,13 @@
 | pdfcpu | — | — | 75/104 |
 | speedata | 2/26 | — | 104/104 |
 | taha | 15/26 | 26/26 | 48/104 |
+| ZeRechnung | 6/26 | 26/26 | 104/104 |
 
 #### Confidence by country
 
 Score out of 100 of each library on the conformance cases of a country ([`cases/`](../../../cases/README.md)): 100 × √(S × D), where S is the share of valid cases the library accepts and D the mean detection of the expected rules, each rule weighing the same: 1 when the library raises the rule on a case, 0.5 when it rejects the document under another rule or with an exception, 0 when it accepts it. The expected verdict and rules are those of the reference validator. The score of a country is the mean of the scores of its suites and syntaxes: a syntax the library does not read counts 0.
 
-Not rated, without a validation operation: dotwave, gopdfattach, litho, pdfcpu.
+Not rated, without a validation operation: dotwave, gopdfattach, litho.
 
 #### Confidence: Germany (DE)
 
@@ -38,7 +38,7 @@ Operations: those the library performed successfully in the bench pass of the sa
 
 | Library | Score | EN 16931 core rules, CII | EN 16931 core rules, UBL | XRechnung 3.0.2, CII | XRechnung 3.0.2, UBL | Valid accepted | Invalid rejected | Expected rule raised | Operations |
 |---|---|---|---|---|---|---|---|---|---|
-| **ZeRechnung** | **100** | 100 | 100 | 100 | 100 | 208/208 | 351/351 | 351/351 | extract, parse, write, embed, check PDF |
+| ZeRechnung ‡ | **100** | 100 | 100 | 100 | 100 | 208/208 | 351/351 | 351/351 | extract, parse, write, embed, check PDF |
 | pdf0 | **93** | 92 | 93 | 92 | 95 | 204/208 | 301/351 | 292/351 | embed, check PDF |
 | DCNWS | **81** | 98 | 100 | 64 | 63 | 193/208 | 236/351 | 192/351 | extract, parse, write, embed, check PDF |
 | papierleicht | **63** | 83 | 0 | 88 | 82 | 153/208 | 348/351 | 232/351 | extract, check PDF |
@@ -49,6 +49,8 @@ Operations: those the library performed successfully in the bench pass of the sa
 | angelo | **11** | 0 | 0 | 43 | 0 | 29/208 | 350/351 | 0/351 | extract, parse |
 | fX | **0** | 0 | 0 | 0 | 0 | 0/208 | 351/351 | 0/351 | extract, parse, write |
 
+‡ The mutation cases come from this library's own tests: it was written against them, the others were not. Its score is an upper bound, not comparable with the others ([selection bias](../../../cases/README.md#limits)).
+
 Valid cases counted as accepted although the library rejected them, under BR-CO-25 alone: kanjo 13, gobl.de 14.
 
 #### Rules raised: Germany (DE)
@@ -57,7 +59,7 @@ Expected rules that the library raises under their identifier on at least one of
 
 | Library | BR (26) | BR-CO (15) | BR-CL (22) | BR-DEC (18) | VAT categories (76) | CII-SR, CII-DT (5) | UBL-CR, UBL-SR, UBL-DT (15) | BR-DE (31) | BR-DEX (13) | BR-TMP (3) | Peppol (22) | XSD (1) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **ZeRechnung** | 26 | 15 | 22 | 18 | 76 | 5 | 15 | 31 | 13 | 3 | 22 | 1 |
+| ZeRechnung | 26 | 15 | 22 | 18 | 76 | 5 | 15 | 31 | 13 | 3 | 22 | 1 |
 | pdf0 | 23 | 10 | 18 | 18 | 67 | 5 | 14 | 31 | 13 | 2 | 20 | 1 |
 | DCNWS | 26 | 15 | 22 | 18 | 76 | 5 | 14 | 0 | 0 | 0 | 0 | 1 |
 | papierleicht | 14 | 11 | 4 | 17 | 72 | 2 | 2 | 24 | 0 | 2 | 22 | 1 |
@@ -72,7 +74,7 @@ Expected rules that the library raises under their identifier on at least one of
 
 | Library | EN 16931, 149 KB | EN 16931, 1.1 MB | MINIMUM FNFE, 89 KB | EXTENDED ZF 2.0, 157 KB | Memory/op | Allocations/op |
 |---|---|---|---|---|---|---|
-| **ZeRechnung** | **23.3 µs** | **26.1 µs** | **11.5 µs** | **31.3 µs** | 36 KB | 187 |
+| ZeRechnung | **23.3 µs** | **26.1 µs** | **11.5 µs** | **31.3 µs** | 36 KB | 187 |
 | speedata | 73.6 µs (×3.2) | 244 µs (×9.4) | 26.6 µs (×2.3) | 82.3 µs (×2.6) | 401 KB | 318 |
 | litho | 105 µs (×4.5) | 149 µs (×5.7) | 53.7 µs (×4.7) | 112 µs (×3.6) | 585 KB | 826 |
 | papierleicht | 110 µs (×4.7) | 2.54 ms (×97.4) | 34.8 µs (×3.0) | 118 µs (×3.8) | 417 KB | 490 |
@@ -92,7 +94,7 @@ Memory and allocations: column "EN 16931, 149 KB". Sorted on that same column.
 
 | Library | 13 KB | 19 KB | 1.3 MB | Memory/op | Allocations/op |
 |---|---|---|---|---|---|
-| **ZeRechnung** | **18.5 µs** | **32.9 µs** | **1.14 ms** | 29 KB | 104 |
+| ZeRechnung | **18.5 µs** | **32.9 µs** | **1.14 ms** | 29 KB | 104 |
 | angelo | 113 µs (×6.1) | 181 µs (×5.5) | 6.70 ms (×5.9) | 56 KB | 1,268 |
 | fX | 114 µs (×6.1) | 181 µs (×5.5) | 6.83 ms (×6.0) | 53 KB | 1,165 |
 | dotwave | 137 µs (×7.4) | 200 µs (×6.1) | 6.49 ms (×5.7) | 64 KB | 1,253 |
@@ -109,7 +111,7 @@ Memory and allocations: column "13 KB". Sorted on that same column.
 
 | Library | Valid rejected /26 | 13 KB | 19 KB | 1.3 MB | Memory/op | Allocations/op |
 |---|---|---|---|---|---|---|
-| **ZeRechnung** | 6/26 | **26.1 µs** | **43.4 µs** | **795 µs** | 23 KB | 75 |
+| ZeRechnung | 6/26 | **26.1 µs** | **43.4 µs** | **795 µs** | 23 KB | 75 |
 | fX | 26/26 | 115 µs (×4.4) | 184 µs (×4.2) | 6.91 ms (×8.7) | 58 KB | 1,224 |
 | pdf0 | 6/26 | 130 µs (×5.0) | 203 µs (×4.7) | 7.21 ms (×9.1) | 67 KB | 1,462 |
 | angelo | 4/26 | 138 µs (×5.3) | 212 µs (×4.9) | 6.66 ms (×8.4) | 91 KB | 1,912 |
@@ -127,7 +129,7 @@ Memory and allocations: column "13 KB". Sorted on that same column.
 
 | Library | 13 KB | 19 KB | Memory/op | Allocations/op |
 |---|---|---|---|---|
-| **ZeRechnung** | **3.3 µs** | **5.4 µs** | 8 KB | 1 |
+| ZeRechnung | **3.3 µs** | **5.4 µs** | 8 KB | 1 |
 | fX | 20.0 µs (×6.1) | 35.9 µs (×6.7) | 32 KB | 175 |
 | dotwave | 20.9 µs (×6.4) | 33.7 µs (×6.3) | 34 KB | 361 |
 | speedata | 27.5 µs (×8.4) | 51.2 µs (×9.6) | 45 KB | 988 |
@@ -142,7 +144,7 @@ Memory and allocations: column "13 KB". Sorted on that same column.
 
 | Library | classic xref host | xref-stream host | Memory/op | Allocations/op |
 |---|---|---|---|---|
-| **ZeRechnung** | **89.7 µs** | **90.2 µs** | 223 KB | 310 |
+| ZeRechnung | **89.7 µs** | **90.2 µs** | 223 KB | 310 |
 | kanjo | 293 µs (×3.3) | failed | 680 KB | 2,787 |
 | pdf0 | 392 µs (×4.4) | 459 µs (×5.1) | 824 KB | 8,342 |
 | DCNWS | 403 µs (×4.5) | 1.62 ms (×18.0) | 2.5 MB | 5,951 |
@@ -158,7 +160,7 @@ Memory and allocations: column "classic xref host". Sorted on that same column.
 
 | Library | 149 KB | 1.1 MB | Memory/op | Allocations/op |
 |---|---|---|---|---|
-| **ZeRechnung** | **579 µs** | **649 µs** | 154 KB | 818 |
+| ZeRechnung | **579 µs** | **649 µs** | 154 KB | 818 |
 | DCNWS | 1.10 ms (×1.9) | 3.39 ms (×5.2) | 896 KB | 24,617 |
 | pdf0 | 2.21 ms (×3.8) | 2.54 ms (×3.9) | 1.8 MB | 7,536 |
 | papierleicht | 13.91 ms (×24.0) | 16.85 ms (×25.9) | 66.0 MB | 255,047 |
@@ -178,7 +180,6 @@ Memory and allocations: column "RawToken 13 KB". Sorted on that same column.
 
 | Library | Extraction, 149 KB PDF | Parsing, 13 KB XML | Validation, 13 KB XML | Validation, 1.3 MB XML | Writing, 13 KB XML | Embedding, xref-stream host | Check, 149 KB PDF |
 |---|---|---|---|---|---|---|---|
-| **ZeRechnung** | **36 KB · 187** | **29 KB · 104** | **23 KB · 75** | **1.3 MB · 398** | **8 KB · 1** | **219 KB · 328** | **154 KB · 818** |
 | andee | 658 KB · 4,390 | 78 KB · 1,326 | 100 KB · 2,166 | 7.8 MB · 2,284 | 165 KB · 2,980 | — | — |
 | angelo | 628 KB · 3,303 | 56 KB · 1,268 | 91 KB · 1,912 | 4.1 MB · 2,133 | — | — | — |
 | DCNWS | 184 KB · 4,926 | 128 KB · 2,079 | 624 KB · 15,279 | 7.1 MB · 15,945 | 72 KB · 1,130 | 3.7 MB · 44,128 | 896 KB · 24,617 |
@@ -193,6 +194,7 @@ Memory and allocations: column "RawToken 13 KB". Sorted on that same column.
 | pdfcpu | 613 KB · 3,629 | — | — | — | — | 1.4 MB · 3,762 | — |
 | speedata | 401 KB · 318 | 334 KB · 4,571 | 3.7 MB · 87,642 | 13.9 MB · 110,538 | 45 KB · 988 | — | — |
 | taha | — | 209 KB · 1,237 | 209 KB · 1,246 | 20.3 MB · 1,562 | 812 KB · 341 | — | — |
+| ZeRechnung | **36 KB · 187** | **29 KB · 104** | **23 KB · 75** | **1.3 MB · 398** | **8 KB · 1** | **219 KB · 328** | **154 KB · 818** |
 | *floor: `encoding/xml` tokens* |  | *31 KB · 711* |  |  |  |  |  |
 
 Bytes allocated · number of allocations, for one call (`go test -benchmem`, median of the runs). "—": operation not offered, or failed. In bold: fewest bytes allocated in the column.

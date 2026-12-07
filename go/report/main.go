@@ -27,30 +27,6 @@ var (
 	surveyLine = regexp.MustCompile(`SURVEY (validate|extract|parse): (\d+)/(\d+)`)
 )
 
-// zerechnung is the module that measures ZeRechnung, listed first.
-const zerechnung = "ritoon-zerechnung"
-
-// Display names of the modules (the folders of ../libs, which name the raw
-// outputs), matching the abbreviations of ../COVERAGE.md.
-var names = map[string]string{
-	"speedata-einvoice":                    "speedata",
-	"andeedotnet-go-xinvoice":              "andee",
-	"dotwavehq-go-einvoice":                "dotwave",
-	"invopop-gobl.de.xinvoice":             "gobl.de",
-	"angelodlfrtr-go-invoice-generator":    "angelo",
-	"papierleicht-go-e-rechnung-validator": "papierleicht",
-	"dcnws-invoicekit.go":                  "DCNWS",
-	"mgilbir-pdf0":                         "pdf0",
-	"gotenberg-litho":                      "litho",
-	"cyprienbrisset-kanjo":                 "kanjo",
-	"tahayassine-facturx-go":               "taha",
-	"solarpush-fx":                         "fX",
-	"marlinkuhn-gopdfattach":               "gopdfattach",
-	"pdfcpu-pdfcpu":                        "pdfcpu",
-	"stdlib":                               "floor",
-	zerechnung:                             "**ZeRechnung**",
-}
-
 type group struct {
 	title   string
 	benches []string
@@ -114,7 +90,7 @@ var allocColumns = []struct{ bench, label string }{
 }
 
 // printAllocs prints, for each library, the bytes and the allocations of one
-// call (go test -benchmem), ZeRechnung first, with the encoding/xml floor as a
+// call (go test -benchmem), sorted by name, with the encoding/xml floor as a
 // reference under the reading column.
 func printAllocs(res map[string]map[string]run) {
 	libs := map[string]bool{}
@@ -132,9 +108,6 @@ func printAllocs(res map[string]map[string]run) {
 	}
 	order := keys(libs)
 	sort.Slice(order, func(i, j int) bool {
-		if (order[i] == zerechnung) != (order[j] == zerechnung) {
-			return order[i] == zerechnung
-		}
 		return strings.ToLower(display(order[i])) < strings.ToLower(display(order[j]))
 	})
 	cell := func(r run) string { return fmtBytes(r.bytes) + " · " + thousands(r.allocs) }
@@ -236,7 +209,7 @@ func printSurveys(s map[string]map[string]string) {
 	fmt.Println("| Library | Valid XML rejected | XML parsed | PDF extracted |")
 	fmt.Println("|---|---|---|---|")
 	libs := keys(s)
-	sort.Slice(libs, func(i, j int) bool { return display(libs[i]) < display(libs[j]) })
+	sort.Slice(libs, func(i, j int) bool { return strings.ToLower(display(libs[i])) < strings.ToLower(display(libs[j])) })
 	for _, l := range libs {
 		fmt.Printf("| %s | %s | %s | %s |\n", display(l), orDash(s[l]["validate"]), orDash(s[l]["parse"]), orDash(s[l]["extract"]))
 	}
@@ -299,7 +272,7 @@ func printCases(dir string, res map[string]map[string]run) error {
 	}
 	var unrated []string
 	for l := range libs {
-		if l != "stdlib" && !validates[l] && !rated[l] {
+		if g, _ := cases.LookupGo(l); !g.Floor && !validates[l] && !rated[l] {
 			unrated = append(unrated, display(l))
 		}
 	}
@@ -339,7 +312,7 @@ func printGroup(g group, res map[string]map[string]run, surveys map[string]map[s
 		case aok != bok:
 			return aok
 		default:
-			return display(order[i]) < display(order[j])
+			return strings.ToLower(display(order[i])) < strings.ToLower(display(order[j]))
 		}
 	})
 
@@ -449,11 +422,14 @@ func thousands(v float64) string {
 	return b.String()
 }
 
+// display is the name of a module in the tables (cases.GoLibs); the
+// encoding/xml floor keeps the name "floor".
 func display(lib string) string {
-	if n, ok := names[lib]; ok {
-		return n
+	if lib == "stdlib" {
+		return "floor"
 	}
-	return lib
+	l, _ := cases.LookupGo(lib)
+	return l.Name
 }
 
 func orDash(s string) string {

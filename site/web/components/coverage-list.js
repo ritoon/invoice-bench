@@ -9,7 +9,7 @@ const CoverageList = {
   create({ title, unit, total, items, langName }) {
     const complete = items.filter((i) => i.ok >= total);
     const partial = items.filter((i) => i.ok < total).sort((a, b) => b.ok - a.ok || a.name.localeCompare(b.name));
-    const pill = (i) => h('li', { class: `inline-flex items-baseline gap-1.5 rounded-full px-2.5 py-0.5 text-xs ${i.kind === 'self' ? 'bg-accent-wash text-accent-ink font-semibold' : 'bg-surface-2 text-ink'}` },
+    const pill = (i) => h('li', { class: `inline-flex items-baseline gap-1.5 rounded-full px-2.5 py-0.5 text-xs bg-surface-2 text-ink` },
       h('span', { text: i.name }), h('span', { class: 'text-muted font-normal', text: langName(i.lang) }));
 
     return h('div', { class: 'card p-5' },
@@ -23,7 +23,7 @@ const CoverageList = {
         h('ul', { class: 'mt-2 space-y-2' }, partial.map((i) =>
           h('li', { class: 'grid grid-cols-[minmax(0,11rem)_1fr_auto] items-center gap-3 text-sm' },
             h('span', { class: 'truncate', title: i.name },
-              h('span', { class: i.kind === 'self' ? 'font-semibold' : 'font-medium', text: i.name }), ' ',
+              h('span', { class: 'font-medium', text: i.name }), ' ',
               h('span', { class: 'tag lang', text: langName(i.lang) })),
             h('div', { class: 'meter', role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': i.ok, 'aria-label': `${i.name}: ${i.ok} of ${total}` },
               h('span', { style: { width: `${(100 * i.ok) / total}%` } })),

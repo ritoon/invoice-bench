@@ -15,7 +15,7 @@ A two-page micro-site, published on GitHub Pages at [ritoon.github.io/invoice-be
 | `standards.json` | The "Enforced standards" table of [`../README.md`](../README.md#enforced-standards), with a level per cell (enforced, partial, external, no). Kept by hand: update it with the README |
 | `web/` | The pages: HTML5, Tailwind CSS through its CDN, vanilla JavaScript. `css/main.css` holds the colour tokens (light and dark), `js/common.js` the shared helpers, `components/` one object per component (`create()` / `render()`), `js/perf.js` and `js/compliance.js` the two pages |
 
-The generator mirrors the rules of [`report/`](../report): medians of the series, the Go round at `GOMAXPROCS=1` and the libraries that spawn child processes left out of the per-language summary. The confidence scores come from the `cases` package, which both report tools use: ZeRechnung and the other languages from `results/`, the other Go libraries from `go/results/`. The figures therefore match the `tables.md` files.
+The generator mirrors the rules of [`report/`](../report): medians of the series, the Go round at `GOMAXPROCS=1` and the libraries that spawn child processes left out of the per-language summary. The confidence scores come from the `cases` package, which both report tools use: the libraries of `results/`, completed by the Go libraries of `go/results/` that the cross-language campaign did not measure (before 2026-12-07, it measured one Go library). The figures therefore match the `tables.md` files.
 
 ## Preview
 

@@ -92,12 +92,13 @@ const ComplianceApp = {
     const pdfTotal = Math.max(0, ...this.d.libs.filter((l) => l.extract).map((l) => l.extract.total));
     const pdfAll = this.d.libs.filter((l) => l.extract && l.extract.ok >= l.extract.total).length;
     const ct = this.country;
-    const zr = ct && ct.libs.find((l) => l.kind === 'self');
     const high = ct ? ct.libs.filter((l) => Math.round(l.score) >= 90).length : 0;
+    const top = ct ? ct.libs.filter((l) => Math.round(l.score) >= 100).length : 0;
+    const langsTop = ct ? new Set(ct.libs.filter((l) => Math.round(l.score) >= 100).map((l) => l.lang)).size : 0;
     const tiles = h('div', { class: 'mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4' },
-      ct ? StatTile.create({ label: `ZeRechnung · confidence for ${ct.name}`, value: zr ? `${Fmt.decimal(zr.score, 0)} / 100` : '—', sub: 'An upper bound: the cases come from its tests', emphasis: true }) : null,
       ct ? StatTile.create({ label: `Libraries rated for ${ct.name}`, value: String(ct.libs.length), sub: `${high} score 90 or more` }) : null,
-      StatTile.create({ label: 'Same corpus files flagged as the official schematrons', value: `${same.length} of ${v.length}`, sub: same.some((r) => r.kind === 'self') ? 'ZeRechnung among them' : '', emphasis: !ct }),
+      ct ? StatTile.create({ label: `Score 100 for ${ct.name}`, value: String(top), sub: `in ${langsTop} ${langsTop === 1 ? 'language' : 'languages'}, the reference included` }) : null,
+      StatTile.create({ label: 'Same corpus files flagged as the official schematrons', value: `${same.length} of ${v.length}`, sub: 'validators surveyed on the corpus' }),
       StatTile.create({ label: 'Hybrid PDFs of the corpus', value: String(pdfTotal), sub: `${pdfAll} libraries extract every one` }));
     return h('section', { class: 'pt-6 pb-8 sm:pt-10' },
       h('p', { class: 'eyebrow', text: `Run of ${this.d.run.date} · conformance cases and official ZUGFeRD corpus` }),
@@ -115,7 +116,7 @@ const ComplianceApp = {
         h('p', {}, h('strong', { class: 'text-ink font-semibold', text: 'Score = 100 × √(S × D)' }),
           `, S the share of valid cases accepted, D the mean detection of the ${Fmt.int(ct.rules)} expected rules (1 raised, 0.5 rejected under another rule, 0 accepted). Rejecting everything or accepting everything both score 0. ${ct.name} is the mean of its ${ct.parts.length} parts; a syntax the library does not read counts 0.`),
         h('p', {}, h('strong', { class: 'text-ink font-semibold', text: 'Limits. ' }),
-          'The mutation cases come from ZeRechnung’s own tests, so its score is an upper bound. Only errors count, XML only: no hybrid PDF, no Peppol, no French rules yet. Details in ', fileLink('cases/README.md#limits', 'cases/README.md'), '.')),
+          'Selection bias: the mutation cases come from the tests of one of the rated libraries (marked ‡), which was written against them; its score is an upper bound, not comparable with the others. The KoSIT test suite, written independently, makes up a share of the valid cases. Only errors count, XML only: no hybrid PDF, no Peppol, no French rules yet. Details in ', fileLink('cases/README.md#limits', 'cases/README.md'), '.')),
       h('div', { class: 'card mt-5 p-2 sm:p-3' }, this.confidence));
   },
 
@@ -168,7 +169,7 @@ const ComplianceApp = {
       h('h2', { id: 'standards', class: 'text-xl font-semibold tracking-tight', text: 'Enforced standards' }),
       h('p', { class: 'mt-1 max-w-3xl text-sm text-ink-2 prose-site' },
         'Surveyed in the libraries’ code, not in their README: files and lines are in each language’s ', h('code', { text: 'COVERAGE.md' }),
-        '. A selection: the most downloaded and the most complete libraries of each language.'),
+        '. A selection: the most downloaded and the most complete libraries of each language. The last row, ZeRechnung, is its author’s own rating (the author also maintains this bench); the Go libraries are rated by reading their code in ', fileLink('go/COVERAGE.md#coverage-matrix', 'go/COVERAGE.md'), ', on another grid.'),
       h('div', { class: 'card mt-5 p-2 sm:p-3' },
         h('div', { class: 'flex flex-wrap items-center justify-between gap-3 px-3 pt-2' }, StandardsMatrix.legend(s), toggle),
         this.standards));
@@ -182,7 +183,7 @@ const ComplianceApp = {
         h('ul', { class: 'mt-3 grid gap-x-8 gap-y-2 text-sm text-ink-2 leading-relaxed md:grid-cols-2 list-disc pl-5 prose-site' },
           li('Each validator applies the most complete rule set it has offline, without the French rules (the corpus is German), with the same adapter for the corpus and the conformance cases. Remote API clients are left out.'),
           li('The confidence scores are computed by the ', fileLink('cases/cases.go', 'cases'), ' package, the one the report tools use: they match the tables of ', fileLink(`results/${this.d.run.date}/tables.md`, 'tables.md'), ' and ', fileLink(`go/results/${this.d.run.goDate}/tables.md`, 'go/results'), '.'),
-          li('The Go libraries other than ZeRechnung come from the ', fileLink('go/README.md', 'Go campaign'), ', one module per library; their surveys give the files they flag, not the rules.'),
+          li('The Go libraries are measured one module per library (', fileLink('go/README.md', 'go/'), '); the runs before 2026-12-07 measured one of them in the cross-language campaign and the others in the Go campaign. Their surveys give the files they flag, not the rules.'),
           li('The comparison is by file. Libraries name the same check differently (the FeRD schematron recodes BR-CL-25 as FX-SCH-A-000571): the rules each one reports are shown on hover, next to the official ones.'),
           li('The standards grid is kept by hand from ', fileLink('README.md#enforced-standards', 'README.md'), '; the levels (enforced, partial, external) are a reading of its cells.')),
         h('p', { class: 'mt-4 text-xs text-muted prose-site' }, 'Raw surveys: ', fileLink(`results/${this.d.run.date}`, `results/${this.d.run.date}`), ' (', h('code', { text: 'survey_*.jsonl' }), ') and ',
@@ -206,7 +207,7 @@ const ComplianceApp = {
     // Matrix
     let rows = this.validators.filter((r) => show(r.lang));
     if (this.state.sort === 'agreement') {
-      rows.sort((a, b) => a.group - b.group || (b.kind === 'self') - (a.kind === 'self') || a.score - b.score
+      rows.sort((a, b) => a.group - b.group || a.score - b.score
         || langOrder(a.lang) - langOrder(b.lang) || a.name.localeCompare(b.name));
       rows = rows.map((r) => ({ ...r, groupLabel: `${this.groupLabels[r.group]}` }));
     } else {

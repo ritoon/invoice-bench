@@ -41,9 +41,9 @@ const PerfApp = {
       h('p', { class: 'eyebrow', text: `Run of ${this.d.run.date} · ${env.get('cpu') || ''}` }),
       h('h1', { class: 'mt-2 text-3xl sm:text-4xl font-semibold tracking-tight', text: 'CPU time and memory' }),
       h('p', { class: 'mt-3 max-w-3xl text-base text-ink-2 leading-relaxed prose-site' },
-        'ZeRechnung, the Go package, against ', String(this.d.libs.filter((l) => l.kind !== 'self' && l.kind !== 'floor').length),
-        ' Factur-X, ZUGFeRD and EN 16931 libraries and ', String(this.d.libs.filter((l) => l.kind === 'floor').length),
-        ' generic PDF and XML libraries in eight other languages. Each library runs in a fresh process that loads it and repeats a single benchmark for one second: ',
+        String(this.d.libs.filter((l) => !l.oneCore && l.kind !== 'floor').length),
+        ' Factur-X, ZUGFeRD and EN 16931 libraries and ', String(this.d.libs.filter((l) => !l.oneCore && l.kind === 'floor').length),
+        ` generic PDF and XML libraries in ${this.d.byLang.length} languages, measured the same way. Each library runs in a fresh process that loads it and repeats a single benchmark for one second: `,
         h('strong', { class: 'text-ink font-semibold', text: 'CPU time' }), ' counts every thread of the process, ',
         h('strong', { class: 'text-ink font-semibold', text: 'peak memory' }), ' is its maximum resident set size, runtime included.'));
   },
@@ -54,15 +54,15 @@ const PerfApp = {
     const rows = this.d.byLang;
     const mem = rows.map((s) => ({
       id: s.lang, label: this.langName(s.lang), sub: `${s.libraries} lib. · ${s.processes} runs`,
-      min: s.rssMin, med: s.rssMedian, max: s.rssMax, emphasis: s.lang === 'go',
+      min: s.rssMin, med: s.rssMedian, max: s.rssMax,
       tip: {
-        title: this.langName(s.lang), sub: s.lang === 'go' ? 'ZeRechnung' : `${s.libraries} libraries, ${s.processes} processes`,
+        title: this.langName(s.lang), sub: `${s.libraries} ${s.libraries === 1 ? 'library' : 'libraries'}, ${s.processes} processes`,
         rows: [['Median', Fmt.mib(s.rssMedian)], ['Lowest', Fmt.mib(s.rssMin)], ['Highest', Fmt.mib(s.rssMax)]],
       },
     }));
     const use = rows.map((s) => ({
       id: s.lang, label: this.langName(s.lang), sub: `${s.libraries} lib. · ${s.processes} runs`,
-      min: s.useMin, med: s.useMedian, max: s.useMax, emphasis: s.lang === 'go',
+      min: s.useMin, med: s.useMedian, max: s.useMax,
       tip: {
         title: this.langName(s.lang), sub: 'CPU time / wall-clock time',
         rows: [['Median', Fmt.pct(s.useMedian)], ['Lowest', Fmt.pct(s.useMin)], ['Highest', Fmt.pct(s.useMax)]],
@@ -91,7 +91,7 @@ const PerfApp = {
     const table = h('table', { class: 'data-table mt-3' },
       h('thead', {}, h('tr', {}, ['Language', 'Libraries', 'Processes', 'Peak memory min.', 'median', 'max.', 'CPU / wall median', 'max.']
         .map((t, i) => h('th', { class: i ? 'r' : null, scope: 'col', text: t })))),
-      h('tbody', {}, rows.map((s) => h('tr', { class: s.lang === 'go' ? 'self' : null },
+      h('tbody', {}, rows.map((s) => h('tr', {},
         h('td', { text: this.langName(s.lang) }),
         [s.libraries, s.processes].map((v) => h('td', { class: 'r num', text: Fmt.int(v) })),
         [s.rssMin, s.rssMedian, s.rssMax].map((v) => h('td', { class: 'r num', text: Fmt.mib(v) })),
@@ -179,7 +179,9 @@ const PerfApp = {
     const all = this.d.rows.filter((r) => r.bench === bench).map((r) => ({ ...r, id: r.lib, lib: this.libs.get(r.lib) }));
     const rows = all.filter((r) => this.state.langs.has(r.lib.lang) && (this.state.floors || r.lib.kind !== 'floor'));
     const measured = (r) => r.status === 'ok' && r.cpu > 0 && r.rss > 0;
-    const ref = all.find((r) => r.id === 'go/ZeRechnung' && measured(r));
+    // The (×n) ratios are relative to the least CPU time among the rows shown
+    // (the Go rounds at GOMAXPROCS=1 and the child-process libraries aside).
+    const ref = rows.filter((r) => measured(r) && !r.child && !r.lib.oneCore).sort((a, b) => a.cpu - b.cpu)[0] || null;
 
     // Axes from every row of the benchmark, so filters never move them.
     const okAll = all.filter(measured);
@@ -188,23 +190,20 @@ const PerfApp = {
     const cpuDomain = [cpuTicks[0], cpuTicks[cpuTicks.length - 1]];
     const rssDomain = [rssTicks[0], rssTicks[rssTicks.length - 1]];
 
-    this.renderTiles(rows.filter(measured), ref && rows.includes(ref) ? ref : null);
+    this.renderTiles(rows.filter(measured));
 
     // Scatter: child-process libraries are left out (their CPU is not counted).
     const points = rows.filter((r) => measured(r) && !r.child).map((r) => ({
       id: r.id, x: r.cpu, y: r.rss, kind: r.lib.kind,
-      label: r.lib.kind === 'self' ? (r.id === 'go/ZeRechnung' ? 'ZeRechnung' : '1 core') : null,
-      labelSide: r.id === 'go/ZeRechnung' ? 'right' : 'left',
       tip: {
         title: `${Fmt.ns(r.cpu)} · ${Fmt.mib(r.rss)}`,
         sub: `${r.lib.name} — ${this.langName(r.lib.lang)}${r.lib.kind === 'floor' ? ', floor' : ''}`,
         rows: [['CPU / wall', Fmt.pct(r.cpu / r.wall)], ['Wall time', Fmt.ns(r.wall)], ['Allocated', PerfTable.allocText(r)]]
-          .concat(ref && r.id !== ref.id ? [['vs ZeRechnung', `${Fmt.ratio(r.cpu / ref.cpu)} CPU, ${Fmt.ratio(r.rss / ref.rss)} memory`]] : []),
+          .concat(ref && r.id !== ref.id ? [['vs least CPU', `${Fmt.ratio(r.cpu / ref.cpu)} CPU, ${Fmt.ratio(r.rss / ref.rss)} memory (${ref.lib.name})`]] : []),
       },
     }));
 
     const legend = h('div', { class: 'flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-2' },
-      this.legendDot('var(--accent)', 'ZeRechnung'),
       this.legendDot('var(--other)', 'Factur-X library'),
       this.state.floors ? this.legendDot('var(--other)', 'Floor: generic PDF or XML library', true) : null);
     this.chartCard.replaceChildren(
@@ -227,7 +226,7 @@ const PerfApp = {
     this.tableCard.replaceChildren(
       h('div', { class: 'flex flex-wrap items-baseline justify-between gap-2 px-3 pt-2 pb-3' },
         h('h3', { class: 'text-sm font-semibold', text: 'Every library' }),
-        h('p', { class: 'text-xs text-muted', text: `${rows.length - failed} measured${failed ? `, ${failed} failed` : ''} · bars on a log scale · (×n) relative to ZeRechnung · † child processes not counted` })),
+        h('p', { class: 'text-xs text-muted', text: `${rows.length - failed} measured${failed ? `, ${failed} failed` : ''} · bars on a log scale · (×n) relative to the least CPU time${ref ? ` (${ref.lib.name}, ${this.langName(ref.lib.lang)})` : ''} · † child processes not counted` })),
     );
     this.table = PerfTable.render(this.tableCard, {
       rows, ref, cpuDomain, rssDomain, langName: this.langName,
@@ -235,23 +234,18 @@ const PerfApp = {
     });
   },
 
-  renderTiles(rows, ref) {
-    const ranked = rows.filter((r) => r.id !== 'go/ZeRechnung, GOMAXPROCS=1' && !r.child);
+  renderTiles(rows) {
+    const ranked = rows.filter((r) => !r.lib.oneCore && !r.child);
     const byCpu = [...ranked].sort((a, b) => a.cpu - b.cpu);
     const byRss = [...ranked].sort((a, b) => a.rss - b.rss);
     const n = ranked.length;
-    const rank = (list) => (ref ? list.findIndex((r) => r.id === ref.id) + 1 : 0);
-    const ord = (k) => {
-      if (k === 1) return 'Lowest';
-      const suffix = k % 100 >= 11 && k % 100 <= 13 ? 'th' : { 1: 'st', 2: 'nd', 3: 'rd' }[k % 10] || 'th';
-      return `${k}${suffix} lowest`;
-    };
+    const mid = (list, f) => (list.length ? f(list[Math.floor((list.length - 1) / 2)]) : null);
     const who = (r) => (r ? `${r.lib.name} · ${this.langName(r.lib.lang)}${r.lib.kind === 'floor' ? ' · floor' : ''}` : '');
     this.tiles.replaceChildren(
-      StatTile.create({ label: 'ZeRechnung · CPU time per call', value: ref ? Fmt.ns(ref.cpu) : '—', sub: ref ? `${ord(rank(byCpu))} of ${n}` : 'Go is filtered out', emphasis: true }),
-      StatTile.create({ label: 'ZeRechnung · peak memory', value: ref ? Fmt.mib(ref.rss) : '—', sub: ref ? `${ord(rank(byRss))} of ${n}` : 'Go is filtered out', emphasis: true }),
       StatTile.create({ label: 'Least CPU time', value: byCpu[0] ? Fmt.ns(byCpu[0].cpu) : '—', sub: who(byCpu[0]) }),
       StatTile.create({ label: 'Least peak memory', value: byRss[0] ? Fmt.mib(byRss[0].rss) : '—', sub: who(byRss[0]) }),
+      StatTile.create({ label: 'Median CPU time', value: n ? Fmt.ns(mid(byCpu, (r) => r.cpu)) : '—', sub: `${n} libraries shown` }),
+      StatTile.create({ label: 'Median peak memory', value: n ? Fmt.mib(mid(byRss, (r) => r.rss)) : '—', sub: `${n} libraries shown` }),
     );
   },
 
@@ -271,7 +265,7 @@ const PerfApp = {
         h('h2', { id: 'method', class: 'text-base font-semibold', text: 'How to read these figures' }),
         h('ul', { class: 'mt-3 grid gap-x-8 gap-y-2 text-sm text-ink-2 leading-relaxed md:grid-cols-2 list-disc pl-5 prose-site' },
           li('CPU time is user + system time of the whole process over the timed series, divided by the number of calls. It can exceed the wall-clock time when other threads work: Go’s concurrent garbage collector, the JVM’s JIT and G1, the .NET thread pool.'),
-          li(h('em', { text: 'ZeRechnung, 1 core' }), ' is the same package run again with ', h('code', { text: 'GOMAXPROCS=1' }), ': its garbage collector then shares the core of the measured thread.'),
+          li('A Go library marked ', h('em', { text: '1 core' }), ' is the same library run again with ', h('code', { text: 'GOMAXPROCS=1' }), ': its garbage collector then shares the core of the measured thread.'),
           li('The peak includes the runtime. On the JVM it mostly measures the size of the G1 heap, which grows under allocation pressure, not the live data.'),
           li('A fresh process is not always at full speed: JIT or tiered compilation can still run during the one-second series. Response times measured in a warm process are in ', fileLink('README.md#response-time', 'README.md'), '.'),
           li('† The library spawns child processes on every call (poppler’s ', h('code', { text: 'pdfdetach' }), '); their CPU and memory are not counted, so it is left out of the chart and of the ranks.'),

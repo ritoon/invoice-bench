@@ -1,12 +1,11 @@
 /**
  * ScatterChart — two measures of the same calls, each on its own log axis
- * (one x, one y: never two scales on one axis). Emphasis form: ZeRechnung in
- * the accent with a direct label, every other library in grey; floors are
- * hollow rings (shape, not colour). The pointer only has to be closest to a
+ * (one x, one y: never two scales on one axis). Every library in the same
+ * grey, none emphasized; floors are hollow rings (shape, not colour). The pointer only has to be closest to a
  * point, within 24px, not on it.
  *
  * Usage: const chart = ScatterChart.render(container, {
- *   points: [{ id, x, y, kind: 'self' | 'floor' | 'library' | 'xslt', label, tip }],
+ *   points: [{ id, x, y, kind: 'floor' | 'library' | 'xslt', tip }],
  *   xDomain, yDomain, xTicks, yTicks, xFormat, yFormat, xTitle, yTitle, ariaLabel,
  *   onHover(id | null) });
  *   chart.highlight(id | null)   // from the table
@@ -56,32 +55,19 @@ const ScatterChart = {
       svg('text', { class: 'label', x: m.l - 8, y: 12, 'text-anchor': 'start', text: `↑ ${yTitle}` }),
     );
 
-    // Marks: context first, emphasis last so it sits on top.
-    const order = { library: 0, xslt: 0, floor: 1, self: 2 };
+    // Marks: libraries first, floors on top.
+    const order = { library: 0, xslt: 0, floor: 1 };
     const sorted = [...points].sort((a, b) => order[a.kind] - order[b.kind]);
     const marks = svg('g', {});
     for (const p of sorted) {
       const cx = x(p.x), cy = y(p.y);
-      if (p.kind === 'self') {
-        marks.append(svg('circle', { cx, cy, r: 6.5, fill: 'var(--accent)', stroke: 'var(--surface)', 'stroke-width': 2 }));
-      } else if (p.kind === 'floor') {
+      if (p.kind === 'floor') {
         marks.append(svg('circle', { cx, cy, r: 4.5, fill: 'var(--surface)', stroke: 'var(--other)', 'stroke-width': 2 }));
       } else {
         marks.append(svg('circle', { cx, cy, r: 5, fill: 'var(--other)', stroke: 'var(--surface)', 'stroke-width': 2 }));
       }
     }
     root.append(marks);
-
-    // Direct labels on the emphasized points only. The one-core round always
-    // uses less CPU and memory, so it is labelled below left, the main one
-    // above right.
-    for (const p of points.filter((q) => q.kind === 'self' && q.label)) {
-      const left = p.labelSide === 'left';
-      root.append(svg('text', {
-        class: 'label-strong', x: x(p.x) + (left ? -11 : 11), y: y(p.y) + (left ? 16 : -9),
-        'text-anchor': left ? 'end' : 'start', text: p.label,
-      }));
-    }
 
     const halo = svg('circle', { class: 'halo', r: 9, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2, visibility: 'hidden', 'pointer-events': 'none' });
     root.append(halo);

@@ -1,8 +1,9 @@
 /**
  * ConfidenceTable — the confidence score of each library for one country,
- * ranked, with an inline bar on the 0–100 scale (one hue, ZeRechnung in the
- * accent), the two factors of the score and the score of each part. It is
- * also the table view: every figure is printed.
+ * ranked, with an inline bar on the 0–100 scale (one hue for every
+ * library), the two factors of the score and the score of each part; ‡ marks
+ * a library whose own tests produced mutation cases. It is also the table
+ * view: every figure is printed.
  *
  * Usage: ConfidenceTable.render(container, { country, libs, langName, limit })
  */
@@ -70,18 +71,18 @@ const ConfidenceTable = {
     const shown = state.all ? rows : rows.slice(0, limit);
     const pct = (v) => Fmt.decimal(v * 100, 0) + '%';
     return h('tbody', {}, shown.map((l) => {
-      const self = l.kind === 'self';
-      return h('tr', { class: self ? 'self' : null },
+      return h('tr', {},
         h('td', { class: 'min-w-[10rem] sm:min-w-[13rem]' },
           h('div', { class: 'flex flex-wrap items-baseline gap-x-2 gap-y-0.5' },
-            h('span', { class: self ? 'font-semibold' : 'font-medium', text: l.name }),
+            h('span', { class: 'font-medium', text: l.name }),
+            l.caseSource ? h('span', { class: 'text-muted', title: 'The mutation cases come from this library’s own tests: its score is an upper bound, not comparable with the others', text: '‡' }) : null,
             h('span', { class: 'tag lang', text: langName(l.lang) }),
             l.kind === 'floor' ? h('span', { class: 'tag', text: 'floor' }) : null,
             l.kind === 'xslt' ? h('span', { class: 'tag', text: 'official XSLT' }) : null)),
         h('td', { class: 'min-w-[9rem]' }, h('div', { class: 'flex items-center gap-3' },
           h('div', { class: 'ibar', role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(l.score), 'aria-label': `${l.name}: ${Math.round(l.score)} out of 100` },
             h('span', { style: { width: `${Math.max(0.5, l.score)}%` } })),
-          h('span', { class: `num w-8 text-right shrink-0 ${self ? 'font-semibold' : ''}`, text: Fmt.decimal(l.score, 0) }))),
+          h('span', { class: 'num w-8 text-right shrink-0', text: Fmt.decimal(l.score, 0) }))),
         h('td', { class: 'r num', text: pct(l.s) }),
         h('td', { class: 'r num', text: pct(l.d) }),
         l.parts.map((p) => h('td', { class: `r num ${p.run ? (p.score < 0.5 ? 'text-muted' : '') : 'text-muted'}`, title: p.run ? `S ${pct(p.s)} · D ${pct(p.d)}` : 'Not run on this suite: counts 0', text: p.run ? Fmt.decimal(p.score, 0) : '—' })));

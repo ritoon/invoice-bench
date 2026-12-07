@@ -5,7 +5,7 @@
  *
  * Usage: const table = PerfTable.render(container, {
  *   rows: [{ id, lib, status, wall, cpu, rss, bytes, allocs, lower, child, note }],
- *   ref,            // the ZeRechnung row, for the (×n) ratios
+ *   ref,            // the row with the least CPU time, for the (×n) ratios
  *   cpuDomain, rssDomain, langName, onHover(id | null) });
  *   table.highlight(id | null)
  */
@@ -77,11 +77,10 @@ const PerfTable = {
     const tbody = h('tbody', {});
     for (const r of [...ok, ...failed]) {
       const isRef = ref && r.id === ref.id;
-      const self = r.lib.kind === 'self';
-      const tr = h('tr', { class: self ? 'self' : null, tabindex: 0, 'data-id': r.id },
+      const tr = h('tr', { tabindex: 0, 'data-id': r.id },
         h('td', { class: 'min-w-[10rem] sm:min-w-[12rem]' },
           h('div', { class: 'flex flex-wrap items-baseline gap-x-2 gap-y-0.5' },
-            h('span', { class: self ? 'font-semibold' : 'font-medium', text: r.lib.name + (r.child ? ' †' : '') }),
+            h('span', { class: 'font-medium', text: r.lib.name + (r.child ? ' †' : '') }),
             h('span', { class: 'tag lang', text: langName(r.lib.lang) }),
             r.lib.kind === 'floor' ? h('span', { class: 'tag', text: 'floor' }) : null,
             r.lib.kind === 'xslt' ? h('span', { class: 'tag', text: 'official XSLT' }) : null,
