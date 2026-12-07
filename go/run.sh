@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Benchmarks of the Go Factur-X ecosystem. See README.md.
+# Benchmarks of the Go e-invoicing libraries (Factur-X, ZUGFeRD, XRechnung,
+# EN 16931). See README.md.
 #
 #   ./run.sh setup              fetch the corpus, the KoSIT test suite of ../cases and
 #                               the dependencies, build the host PDFs
@@ -11,16 +12,17 @@
 #   ./run.sh report             tables in results/<date>/tables.md
 #   ./run.sh all    [module…]   setup + survey + cases + bench + report
 #   ./run.sh outdated [module…] direct requirements with a newer release (nothing is changed)
+#   ./run.sh list               the modules, one per line
 #
 # A module is a folder of libs/, named after the Go module it measures
-# (ritoon-zerechnung, pdfcpu-pdfcpu…). Results go to results/<date>/ (OUT can
+# (speedata-einvoice, pdfcpu-pdfcpu…). Results go to results/<date>/ (OUT can
 # be overridden): bench_<module>.txt, survey_<module>.txt and
-# cases_<module>.jsonl.
-# ZERECHNUNG_DIR measures a local clone of ZeRechnung instead of the version
-# that libs/ritoon-zerechnung/go.mod requires (see zerechnung.sh).
+# cases_<module>.jsonl. Each bench_<module>.txt starts with the versions of
+# the libraries it measures. GO_LOCAL measures local clones instead of the
+# versions that the go.mod files require (see local.sh).
 set -euo pipefail
 cd "$(dirname "$0")"
-. ./zerechnung.sh
+. ./local.sh
 
 CORPUS_URL=https://github.com/ZUGFeRD/corpus.git
 CORPUS_COMMIT=84f8d8f68f6c3698aa3019d701a8b82db9ba0aac
@@ -28,23 +30,33 @@ FX_URL=https://github.com/solarpush/fX.git
 FX_COMMIT=1314f3d94a8092ab94a2db8909f07f00e0eab875
 TESTDATA=../testdata
 
+# In alphabetical order: the order of a run gives no library an advantage.
 MODULES=(
-	stdlib
-	ritoon-zerechnung
-	pdfcpu-pdfcpu
-	speedata-einvoice
 	andeedotnet-go-xinvoice
-	dotwavehq-go-einvoice
-	invopop-gobl.de.xinvoice
 	angelodlfrtr-go-invoice-generator
-	papierleicht-go-e-rechnung-validator
+	audrenbdb-facturx
 	cyprienbrisset-kanjo
 	dcnws-invoicekit.go
-	mgilbir-pdf0
+	dotwavehq-go-einvoice
 	gotenberg-litho
-	tahayassine-facturx-go
-	solarpush-fx
+	invopop-gobl.cii
+	invopop-gobl.de.xinvoice
+	invopop-gobl.peppol
+	invopop-gobl.xinvoice
+	jxsl13-einvoice
+	knieriem-xinv
 	marlinkuhn-gopdfattach
+	mgilbir-pdf0
+	papierleicht-go-e-rechnung-validator
+	pdfcpu-pdfcpu
+	ritoon-zerechnung
+	seehuhn-go-pdf
+	solarpush-fx
+	speedata-einvoice
+	stdlib
+	surfeur5-facturx-go
+	tahayassine-facturx-go
+	wudi-pdfkit
 )
 OUT=${OUT:-results/$(date +%F)}
 COUNT=${COUNT:-3}
@@ -85,9 +97,8 @@ check_modules() {
 	done
 }
 
-# goflags prints the GOFLAGS of module $1: those of zerechnung_goflags for
-# ZeRechnung, the exported ones for the others.
-goflags() { if [ "$1" = ritoon-zerechnung ]; then zerechnung_goflags libs/ritoon-zerechnung; else echo "$GOFLAGS"; fi; }
+# goflags prints the GOFLAGS of module $1 (local.sh).
+goflags() { local_goflags "libs/$1"; }
 
 survey() {
 	check_modules "$@"
@@ -123,10 +134,10 @@ bench() {
 	for m in $(modules "$@"); do
 		echo "== bench $m"
 		# Some benchmarks fail on purpose (a library returns a PDF that does not
-		# read back): keep going and record what was measured. The output of
-		# ritoon-zerechnung starts with the version of ZeRechnung it measures.
+		# read back): keep going and record what was measured. Each output
+		# starts with the versions of the libraries the module measures.
 		{
-			[ "$m" = ritoon-zerechnung ] && zerechnung_version libs/ritoon-zerechnung
+			lib_versions "libs/$m"
 			(export GOFLAGS=$(goflags "$m") && cd "libs/$m" && go version && go test -run '^$' -bench . -benchmem -count "$COUNT" -benchtime "$BENCHTIME" . 2>&1) || true
 		} >"$OUT/bench_$m.txt"
 		grep -E -- '--- FAIL|^FAIL' "$OUT/bench_$m.txt" || true
@@ -175,9 +186,10 @@ cases) cases "$@" ;;
 bench) bench "$@" ;;
 report) report ;;
 outdated) outdated "$@" ;;
+list) printf '%s\n' "${MODULES[@]}" ;;
 all) setup && survey "$@" && cases "$@" && bench "$@" && report ;;
 *)
-	sed -n '2,20p' "$0"
+	sed -n '2,22p' "$0"
 	exit 2
 	;;
 esac

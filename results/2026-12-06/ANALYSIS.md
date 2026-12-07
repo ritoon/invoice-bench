@@ -1,5 +1,7 @@
 # Analysis of the cross-language campaign of 2026-12-06
 
+> **Note (2026-12-07).** This analysis was written when these benches still took ZeRechnung as their subject, before the repository compared every library alike ([Impartiality](../../README.md#impartiality)). Its sections on ZeRechnung are its author's notes, kept as a record; the figures are those of [`tables.md`](tables.md), and the summary of the run, written for every library alike, is in the [README](../../README.md#results-of-2026-12-06).
+
 Measured on 2026-12-06 on ZeRechnung [v0.3.0](https://github.com/ritoon/zerechnung/releases/tag/v0.3.0) and on the libraries of the eight other languages (TypeScript, Python, Rust, Java, C#, C, C++ and PHP), each at its latest release (commit `2437608`): accuracy on the corpus, response time, allocations per call, CPU time and memory, conformance cases. The protocol is unchanged ([`PROTOCOL.md`](../../PROTOCOL.md)): the same files of the official ZUGFeRD corpus, the same operations, the result checked before each measurement.
 
 The rankings of this run are in the [README](../../README.md#results-of-2026-12-06) and the full tables in [`tables.md`](tables.md). This page says what changed since the run of 2026-11-22 ([analysis](../2026-11-22/ANALYSIS.md), [tables](../2026-11-22/tables.md)) and why. The Go libraries are compared in [`go/results/2026-12-06/ANALYSIS.md`](../../go/results/2026-12-06/ANALYSIS.md).

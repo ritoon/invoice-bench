@@ -1,5 +1,5 @@
-# Fetched by ./run.sh setup, and the copies of libs/ritoon-zerechnung/go.mod
-# that ZERECHNUNG_DIR makes (zerechnung.sh)
+# Fetched by ./run.sh setup, and the copies of the go.mod of the modules that
+# GO_LOCAL makes (local.sh)
 /.deps/
-/libs/ritoon-zerechnung/local.mod
-/libs/ritoon-zerechnung/local.sum
+/libs/*/local.mod
+/libs/*/local.sum

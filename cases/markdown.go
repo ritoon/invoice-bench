@@ -19,6 +19,18 @@ var References = map[string]string{
 		"(CII D16B and UBL 2.1 XSD, CEN EN 16931 1.3.16, KoSIT XRechnung schematron 2.6.0, levels of its scenarios)",
 }
 
+// CaseSources are the libraries, by lang/lib key, whose own tests produced
+// mutation cases of the suites (gen.sh): they were written against these
+// cases and the others were not, so their score is an upper bound, not
+// comparable with the others (README.md, "Limits"). The tables mark them
+// with SourceMark.
+var CaseSources = map[string]bool{
+	"go/ritoon-zerechnung": true,
+}
+
+// SourceMark follows the name of a library of CaseSources in the tables.
+const SourceMark = " ‡"
+
 // Options tells Markdown how to present the libraries.
 type Options struct {
 	// Name returns the name of a library in the tables (lang/lib key).
@@ -110,10 +122,15 @@ func Markdown(w io.Writer, idx *Index, runs []Run, o Options) {
 		}
 		fmt.Fprintln(w, "| "+strings.Join(head, " | ")+" |")
 		fmt.Fprintln(w, "|"+strings.Repeat("---|", len(head)))
+		sources := false
 		for _, r := range rows {
 			name := o.Name(r.l.Lang, r.l.Lib)
 			if contains(refs, r.l.Lang+"/"+r.l.Lib) {
 				name += " (reference)"
+			}
+			if CaseSources[r.l.Lang+"/"+r.l.Lib] {
+				name += SourceMark
+				sources = true
 			}
 			cells := []string{name}
 			if o.Lang != nil {
@@ -134,6 +151,10 @@ func Markdown(w io.Writer, idx *Index, runs []Run, o Options) {
 				cells = append(cells, orDash(strings.Join(o.Ops[r.l.Lang+"/"+r.l.Lib], ", ")))
 			}
 			fmt.Fprintln(w, "| "+strings.Join(cells, " | ")+" |")
+		}
+		if sources {
+			fmt.Fprintf(w, "\n%s The mutation cases come from this library's own tests: it was written against them, the others were not. "+
+				"Its score is an upper bound, not comparable with the others ([selection bias](%s#limits)).\n", strings.TrimSpace(SourceMark), o.Link)
 		}
 		var tolerated []string
 		for _, r := range rows {

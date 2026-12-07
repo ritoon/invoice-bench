@@ -14,10 +14,10 @@ concurrency:
 
 jobs:
   check:
-    # Each library is a separate module whose dependencies come from
-    # ./run.sh setup; only the modules that build without it are compiled
-    # here: the one that measures ZeRechnung, the two report tools, the
-    # scoring of the conformance cases and the site generator.
+    # Each library is a separate module. Every module of go/libs is vetted
+    # here, except solarpush-fx, which builds from a clone that
+    # go/run.sh setup fetches; then the two report tools, the scoring of the
+    # conformance cases and the site generator.
     name: Go modules and scripts
     runs-on: ubuntu-latest
     steps:
@@ -34,8 +34,11 @@ jobs:
             exit 1
           fi
       - name: go vet
+        env:
+          GOFLAGS: -mod=mod
+          GOTOOLCHAIN: auto
         run: |
-          for d in cases go/libs/ritoon-zerechnung go/report report site; do
+          for d in cases go/report report site $(ls -d go/libs/*/ | grep -v solarpush-fx); do
             (cd "$d" && go vet ./...)
           done
       - name: go test (scoring of the conformance cases)

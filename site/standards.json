@@ -1,5 +1,5 @@
 {
-  "source": "Enforced standards table of README.md, surveyed in the libraries' code (files and lines in each COVERAGE.md). Kept by hand: update it with the README.",
+  "source": "Enforced standards table of README.md, surveyed in the libraries' code (files and lines in each COVERAGE.md), except the ZeRechnung row, its author's own rating; the other Go libraries are rated in go/COVERAGE.md. Kept by hand: update it with the README.",
   "columns": [
     {"id": "xsd", "label": "XSD"},
     {"id": "en16931", "label": "EN 16931 (CII)"},
@@ -17,16 +17,6 @@
     {"id": "none", "label": "No"}
   ],
   "rows": [
-    {"name": "ZeRechnung", "lang": "go", "self": true, "cells": [
-      ["full", "Factur-X 1.09.2, CII D16B (XRECHNUNG), UBL 2.1"],
-      ["full", "793 assertions, CEN 1.3.17"],
-      ["full", "544 rules (schematrons 1.09 and 1.09.2)"],
-      ["full", "FNFE-MPE 1.4.0.04"],
-      ["full", "KoSIT 3.0.2, Leitweg-ID and GEBA"],
-      ["full", "3.0.21 (90 assertions)"],
-      ["full", "69 container checks, page content and fonts read; partial conversion"],
-      ["full", "parsing, writing, EN 16931, BR-FR, BR-DE, Peppol validation"]
-    ]},
     {"name": "@stackforge-eu/factur-x", "lang": "typescript", "usage": "94,000/week", "cells": [
       ["full", "Factur-X 1.09"], ["none", "no"], ["partial", "XSD only"], ["none", "no"], ["none", "no"], ["none", "no"], ["none", "no"], ["none", "no"]
     ]},
@@ -95,6 +85,16 @@
     ]},
     {"name": "intragile/php-einvoicing", "lang": "php", "cells": [
       ["full", "CII D16B"], ["full", "CEN 1.3.16 schematron precompiled to PHP"], ["full", "Factur-X 1.09.2 schematron"], ["partial", "FNFE-MPE 1.4.0.04, not installed"], ["full", "XRechnung 2.6.0, KoSIT levels"], ["partial", "not installed"], ["none", "no"], ["full", "yes"]
+    ]},
+    {"name": "ZeRechnung (self-rated)", "lang": "go", "cells": [
+      ["full", "Factur-X 1.09.2, CII D16B (XRECHNUNG), UBL 2.1"],
+      ["full", "793 assertions, CEN 1.3.17"],
+      ["full", "544 rules (schematrons 1.09 and 1.09.2)"],
+      ["full", "FNFE-MPE 1.4.0.04"],
+      ["full", "KoSIT 3.0.2, Leitweg-ID and GEBA"],
+      ["full", "3.0.21 (90 assertions)"],
+      ["full", "69 container checks, page content and fonts read; partial conversion"],
+      ["full", "parsing, writing, EN 16931, BR-FR, BR-DE, Peppol validation"]
     ]}
   ]
 }

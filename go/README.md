@@ -1,12 +1,14 @@
-# Go Factur-X ecosystem benchmarks
+# Go e-invoicing libraries benchmarks
 
-This folder measures the existing Go libraries on the official ZUGFeRD corpus: response time, memory, and accuracy (extraction, parsing, validation, embedding). The libraries, their licenses and what they cover of the standard are in [`COVERAGE.md`](COVERAGE.md); the analysis of each campaign sits next to its results, in `results/<date>/ANALYSIS.md` (latest: [2026-12-06](results/2026-12-06/ANALYSIS.md)).
+This folder measures the Go libraries for Factur-X, ZUGFeRD, XRechnung and EN 16931 on the official ZUGFeRD corpus: response time, memory, and accuracy (extraction, parsing, validation, writing, embedding into a PDF, checking a hybrid PDF). Every library goes through the same harness, the same input files and the same protocol. The libraries, their licenses and what they cover of the standard are in [`COVERAGE.md`](COVERAGE.md). The analysis of each campaign sits next to its results, in `results/<date>/ANALYSIS.md` (latest: [2026-12-06](results/2026-12-06/ANALYSIS.md)).
 
-Each folder of `libs/` is an independent Go module, named after the module it measures: the module path without the host, lowercased, with `/` replaced by `-` (`speedata-einvoice` measures github.com/speedata/einvoice). `libs/ritoon-zerechnung` measures [ZeRechnung](https://github.com/ritoon/zerechnung) at the version its `go.mod` requires, or a local clone (see `ZERECHNUNG_DIR` below).
+Each folder of `libs/` is an independent Go module, named after the module it measures: the module path without the host, lowercased, with `/` replaced by `-` (`speedata-einvoice` measures github.com/speedata/einvoice). It measures the version of the library that its `go.mod` requires, or a local clone (see `GO_LOCAL` below). There are 25 modules: 21 e-invoicing libraries and 4 floors, generic PDF or XML libraries that give the minimum cost of an operation in Go (pdfcpu, seehuhn.de/go/pdf, wudi/pdfkit and the standard library).
+
+The repository is maintained by the author of one of the measured libraries, ZeRechnung (`libs/ritoon-zerechnung`). It is measured like the others, and the [Impartiality](../README.md#impartiality) section of the main README lists the rules that limit this bias.
 
 ## Requirements
 
-- Go 1.26 or newer. With `GOTOOLCHAIN=auto` (set by the script), Go downloads 1.27.0 for DCNWS and pdf0, and 1.27.3 for litho.
+- Go 1.26 or newer. With `GOTOOLCHAIN=auto` (set by the script), Go downloads the version a module requires: 1.26.6 for jxsl13, 1.27.0 for DCNWS and pdf0, 1.27.2 for seehuhn, 1.27.3 for litho.
 - git and network access, to fetch the corpus, the dependencies and the clone of solarpush/fX.
 
 ## Usage
@@ -19,11 +21,18 @@ Each folder of `libs/` is an independent Go module, named after the module it me
 ./run.sh report    # Markdown tables in results/<date>/tables.md
 ./run.sh all       # all five in a row
 ./run.sh outdated  # direct requirements of each module that have a newer release (nothing is changed)
+./run.sh list      # the modules, one per line
 ```
 
-Each command accepts a list of modules, the folder names of `libs/` (`./run.sh bench mgilbir-pdf0 gotenberg-litho`). The `OUT`, `COUNT` and `BENCHTIME` variables change the output folder, the number of runs and the duration of each benchmark.
+Each command accepts a list of modules, the folder names of `libs/` (`./run.sh bench mgilbir-pdf0 gotenberg-litho`). Without a list, the modules run in alphabetical order. The `OUT`, `COUNT` and `BENCHTIME` variables change the output folder, the number of runs and the duration of each benchmark. A full run of the 16 modules of 2026-12-06 took about ten minutes on an Apple M4 Pro.
 
-`ZERECHNUNG_DIR` measures a local clone of ZeRechnung instead of the version `libs/ritoon-zerechnung/go.mod` requires, for example a branch before it is merged: `ZERECHNUNG_DIR=~/src/zerechnung ./run.sh bench ritoon-zerechnung`. [`zerechnung.sh`](zerechnung.sh) then writes `libs/ritoon-zerechnung/local.mod`, a copy of its `go.mod` with a `replace` directive pointing to that clone, and passes it to the go command with `-modfile`. `bench_ritoon-zerechnung.txt` starts with the measured version, as `go list -m` prints it. To measure a newly released version: `cd libs/ritoon-zerechnung && go get github.com/ritoon/zerechnung@<version>`. A full run takes about ten minutes on an Apple M4 Pro.
+`GO_LOCAL` measures local clones instead of the versions that the `go.mod` files require, for any library: a space-separated list of `module=dir` pairs, for example a branch before it is merged:
+
+```bash
+GO_LOCAL="github.com/speedata/einvoice=$HOME/src/einvoice" ./run.sh bench speedata-einvoice
+```
+
+[`local.sh`](local.sh) then writes `libs/<module>/local.mod` in each module that requires one of these modules, a copy of its `go.mod` with a `replace` directive pointing to the clone, and passes it to the go command with `-modfile`. Each `bench_<module>.txt` starts with the versions it measured, as `go list -m` prints them, with the `replace` directives. To measure a newly released version: `cd libs/<module> && go get <module path>@<version>`.
 
 ## Layout
 
@@ -31,9 +40,9 @@ Each command accepts a list of modules, the folder names of `libs/` (`./run.sh b
 |---|---|
 | `harness/` | Shared input files and measurement functions (`Extract`, `Bytes`, `Write`, `Embed`, `Survey*`, `Cases`) |
 | `libs/<module>/` | One module per library: benchmarks, `TestSurvey`, `TestCases` for the libraries that validate, sometimes `TestDetail` |
-| `libs/stdlib/` | The floor, with the standard library only: tokenization with `encoding/xml`, memory copy |
+| `libs/stdlib/` | The standard library floor: tokenization with `encoding/xml`, memory copy |
 | `report/` | Tool that builds the Markdown tables (`results/<date>/tables.md`) from the raw outputs |
-| `zerechnung.sh` | Choice of the measured ZeRechnung version (`ZERECHNUNG_DIR`), shared with the cross-language campaign (`../run.sh`) |
+| `local.sh` | Local clones of the measured libraries (`GO_LOCAL`), shared with the cross-language campaign (`../run.sh`) |
 | `results/<date>/` | Raw outputs (`bench_<module>.txt`, `survey_<module>.txt`, `cases_<module>.jsonl`), tables (`tables.md`) and, since 2026-11-22, the analysis of the run (`ANALYSIS.md`) |
 | `COVERAGE.md` | The libraries surveyed, measured or excluded, and what each one covers of the standard (coverage matrix, rules behind the accuracy surveys, features beyond the standard) |
 | `.deps/` | Clone of solarpush/fX, fetched by `./run.sh setup`, not versioned |
@@ -42,7 +51,7 @@ The corpus and the host PDFs are shared with the other languages: `./run.sh setu
 
 A single module for all the libraries is impossible: pdfcpu broke its API between versions 0.11 and 0.16, and these libraries use different versions of it.
 
-The raw outputs of the earlier runs were renamed after these folders in ritoon/invoice-bench#4 (`bench_andee.txt` became `bench_andeedotnet-go-xinvoice.txt`). Their content did not change, including the module paths they print, except the `lib` field of the `cases_*.jsonl` records, which names the module (`andee` became `andeedotnet-go-xinvoice`). The tables keep the short names listed in [`COVERAGE.md`](COVERAGE.md#measured-libraries) (andee, taha, DCNWS…).
+The raw outputs of the earlier runs were renamed after these folders in ritoon/invoice-bench#4 (`bench_andee.txt` became `bench_andeedotnet-go-xinvoice.txt`). Their content did not change, including the module paths they print, except the `lib` field of the `cases_*.jsonl` records, which names the module (`andee` became `andeedotnet-go-xinvoice`). The tables use the short names of [`../cases/golibs.go`](../cases/golibs.go), listed in [`COVERAGE.md`](COVERAGE.md#measured-libraries) (andee, taha, DCNWS…).
 
 ## Measured operations
 
@@ -60,69 +69,88 @@ Each measurement first checks the result (the extracted XML is indeed a CII, the
 
 The accuracy surveys (`TestSurvey`) cover 26 valid CII XML files (`XML-Rechnung/CII`) and 104 valid hybrid PDFs (`ZUGFeRDv2/correct` and `XML-Rechnung/FX`).
 
-The conformance cases (`TestCases`, `./run.sh cases`) run each validating library on the 561 documents of [`../cases`](../cases/README.md), valid and invalid, CII and UBL, whose verdict and expected rules come from the KoSIT validator, and give it a confidence score per country. The validation call is the one of `ParseValidate_*`, rule identifiers read as in `TestDetail`; pdf0 is called through `formalis.Detect`, which picks the validator of the document (EN 16931 or XRechnung, CII or UBL), where the bench uses the Factur-X EN16931 profile. Without `CASES_OUT`, which `run.sh` sets, `TestCases` is skipped.
+The conformance cases (`TestCases`, `./run.sh cases`) run each validating library on the 561 documents of [`../cases`](../cases/README.md), valid and invalid, CII and UBL, whose verdict and expected rules come from the KoSIT validator, and give it a confidence score per country. The validation call is the one of `ParseValidate_*`, rule identifiers read as in `TestDetail`; pdf0 is called through `formalis.Detect`, which picks the validator of the document (EN 16931 or XRechnung, CII or UBL), where the bench uses the Factur-X EN16931 profile. Each finding of the library is reported as one entry, so that its rule identifiers are read one by one. Without `CASES_OUT`, which `run.sh` sets, `TestCases` is skipped.
 
 ## How each library is called
 
 | Module | Library | Calls |
 |---|---|---|
-| `speedata-einvoice` | speedata/einvoice v0.1.1 + pdfdisassembler v0.0.9 | `einvoice.ParseReader`, `inv.Validate`, `inv.Write`; extraction through `pdf.Open` → `EmbeddedFiles` |
 | `andeedotnet-go-xinvoice` | andeedotnet/go-xinvoice + go-xinvoice-pdf v0.1.4 | `xinvoicepdf.ExtractXML`, `xinvoice.ParseXML`, `xinvoice.Validate`, `inv.ToXML`, `xinvoicepdf.Embed` |
-| `dotwavehq-go-einvoice` | dotwavehq/go-einvoice v0.7.1 | `zugferd.ExtractXML`, `einvoice.Parse`, `cii.NewSerializer().Serialize`, `zugferd.EmbedXML` (through temporary files) |
-| `invopop-gobl.de.xinvoice` | invopop/gobl.de.xinvoice v0.0.10 | `xinvoice.Parse`, `Envelope.Validate`, `xinvoice.Convert` |
 | `angelodlfrtr-go-invoice-generator` | angelodlfrtr/go-invoice-generator v0.8.0 | `facturx.Extract`, `facturx.Parse`, `Parsed.Verify` |
-| `papierleicht-go-e-rechnung-validator` | papierleicht/go-e-rechnung-validator v0.1.0 | `validator.ExtractXML`, `Validator.Validate`, `Validator.ValidatePDF` |
-| `dcnws-invoicekit.go` | DCNWS/invoicekit.go v0.2.13 | `facturx.Extract`, `einvoice.Parse`, `einvoice.Validate`, `einvoice.GenerateCII`, `facturx.Embed`, `hybrid.Check` |
-| `mgilbir-pdf0` | mgilbir/pdf0 v0.9.1 + formalis v0.3.1 | `pdf0.Read` + `pdf0.ValidateFacturX`, `formalis.Validate`, `pdf0.EmbedFacturX` + `Document.Write` |
-| `gotenberg-litho` | gotenberg/litho v0.0.24 | `pdf.Open` + `EmbeddedFiles`, `ValidateFacturXReport`, `Writer.RemediateFacturX` |
+| `audrenbdb-facturx` | audrenbdb/facturx v0.2.1 | `facturx.GenerateXMLOnly` (hand-built model) |
 | `cyprienbrisset-kanjo` | cyprienbrisset/kanjo v0.3.2 | `pdfa.ExtractInvoiceXML`, `read.ReadBytes`, `rules.Validate(doc, "en16931")`, `write.WriteBytes`, `pdfa.EmbedXML` |
-| `tahayassine-facturx-go` | tahayassine/facturx-go v0.1.0 | `facturx.ExtractXML`, `cii.Decode`, `en16931.Validate`, `cii.Encode` |
-| `solarpush-fx` | solarpush/fX v1.4.0 + 6 commits (`1314f3d`) | `pdf.ExtractXML`, `cii.Parse`, `invoice.ValidateReport`, `cii.Generate` |
+| `dcnws-invoicekit.go` | DCNWS/invoicekit.go v0.2.13 | `facturx.Extract`, `einvoice.Parse`, `einvoice.Validate`, `einvoice.GenerateCII`, `facturx.Embed`, `hybrid.Check` |
+| `dotwavehq-go-einvoice` | dotwavehq/go-einvoice v0.7.1 | `zugferd.ExtractXML`, `einvoice.Parse`, `cii.NewSerializer().Serialize`, `zugferd.EmbedXML` (through temporary files) |
+| `gotenberg-litho` | gotenberg/litho v0.0.24 | `pdf.Open` + `EmbeddedFiles`, `ValidateFacturXReport`, `Writer.RemediateFacturX` |
+| `invopop-gobl.cii` | invopop/gobl.cii v0.85.0 (gobl v0.512.0) | `cii.Decode` + `cii.Import`, `Envelope.Validate`, `cii.Export` + `cii.Encode` |
+| `invopop-gobl.de.xinvoice` | invopop/gobl.de.xinvoice v0.0.10 | `xinvoice.Parse`, `Envelope.Validate`, `xinvoice.Convert` |
+| `invopop-gobl.peppol` | invopop/gobl.peppol v0.0.5 (gobl.cii v0.85.0, gobl.ubl v0.102.0) | `convert.Import`, addon `peppol-bis-v3` + `Envelope.Calculate` + `Envelope.Validate`, `convert.Export(env, "cii+peppol+bis-v3")` |
+| `invopop-gobl.xinvoice` | invopop/gobl.xinvoice v0.10.0 (gobl v0.213.2) | `xinvoice.ConvertToGOBL`, `Envelope.Validate`, `xinvoice.ConvertToZUGFeRD` |
+| `jxsl13-einvoice` | jxsl13/einvoice v0.2.0 + pdfdisassembler v0.0.7 | `einvoice.ParseReader`, `validator.Validate` (rule pack `xrechnung-3.0.2-2026-01-31`, then `bootstrap-0` on `ErrorUnsupportedProfile`), `inv.Write`; extraction through `pdf.Open` → `EmbeddedFiles`, as its CLI does |
+| `knieriem-xinv` | knieriem/xinv `7b2f526`, with its forks of pdfcpu, gopdf and gobl.cii | `facturx.WriteDoc` |
 | `marlinkuhn-gopdfattach` | MarlinKuhn/gopdfattach v0.0.3 | `gopdfattach.Extract`, `gopdfattach.AttachFacturX` |
-| `pdfcpu-pdfcpu` | pdfcpu v0.16.4 | `api.ExtractAttachmentsRaw`; embedding through a low-level recipe written for this bench (FileSpec, `/AF`, XMP) |
-| `ritoon-zerechnung` | ZeRechnung, at the version in its `go.mod` or from `ZERECHNUNG_DIR` | `facturx.Extract`, `cii.Parse`, `validate.XML`, `cii.Marshal`, `facturx.Embed`, `facturx.Check` |
+| `mgilbir-pdf0` | mgilbir/pdf0 v0.9.1 + formalis v0.3.1 | `pdf0.Read` + `pdf0.ValidateFacturX`, `formalis.Validate`, `pdf0.EmbedFacturX` + `Document.Write` |
+| `papierleicht-go-e-rechnung-validator` | papierleicht/go-e-rechnung-validator v0.1.0 | `validator.ExtractXML`, `Validator.Validate`, `Validator.ValidatePDF` |
+| `pdfcpu-pdfcpu` (floor) | pdfcpu v0.16.4 | `api.ExtractAttachmentsRaw`; embedding through a low-level recipe written for this bench (FileSpec, `/AF`, XMP) |
+| `ritoon-zerechnung` | ritoon/zerechnung v0.3.0 | `facturx.Extract`, `cii.Parse`, `validate.XML`, `cii.Marshal`, `facturx.Embed`, `facturx.Check` |
+| `seehuhn-go-pdf` (floor) | seehuhn.de/go/pdf v0.8.0 | `pdf.NewReader` → `nametree.ExtractFromFile` and `/AF`; embedding through an incremental update written for this bench (`pdf.NewUpdaterTo`, FileSpec, `/AF`, XMP) |
+| `solarpush-fx` | solarpush/fX v1.4.0 + 6 commits (`1314f3d`) | `pdf.ExtractXML`, `cii.Parse`, `invoice.ValidateReport`, `cii.Generate` |
+| `speedata-einvoice` | speedata/einvoice v0.1.1 + pdfdisassembler v0.0.9 | `einvoice.ParseReader`, `inv.Validate`, `inv.Write`; extraction through `pdf.Open` → `EmbeddedFiles` |
+| `stdlib` (floor) | the standard library | `encoding/xml` tokens (`RawToken`), memory copy of the PDF |
+| `surfeur5-facturx-go` | surfeur5/facturx-go v0.3.1 (pdfcpu v0.13.0) | `facturx.Generate` (hand-built model), `facturx.Attach`; read back with pdfcpu `api.ExtractAttachmentsRaw` |
+| `tahayassine-facturx-go` | tahayassine/facturx-go v0.1.0 | `facturx.ExtractXML`, `cii.Decode`, `en16931.Validate`, `cii.Encode` |
+| `wudi-pdfkit` (floor) | wudi/pdfkit v0.0.1 | `ir.NewDefault().Parse` → `extractor.New` → `ExtractEmbeddedFiles`, as its `cmd/extract` does |
 
 ## Known specifics
 
-- **`Embed_Small` fails for andee and kanjo, on purpose.** On the host with object streams, these libraries return a 23 to 25 KB PDF that cannot be read back (the host is 136 KB). `TestEmbedOutputSize` prints the input and output sizes. The script carries on and records the rest of the measurements.
+- **`Embed_Small` fails for andee, kanjo and surfeur, on purpose.** On the host with object streams, these libraries return a 23 to 25 KB PDF that cannot be read back (the host is 136 KB): they read it with pdfcpu and write it back without validating it in between, which loses the objects stored in object streams. `TestEmbedOutputSize` prints the input and output sizes. The script carries on and records the rest of the measurements.
+- **Hand-built models** for `Write_Small` when the library cannot parse CII: audren and surfeur. Their `Write_Lines` is not measured, and their `Write_Small` is not comparable with the writes that start from a parsed invoice. audren writes BASIC only, with a single VAT rate per invoice (both lines at 19%), and requires a 14-digit SIRET (the bench uses the library's test value). surfeur computes nothing: the VAT breakdown and the totals are passed in.
+- **xinv is built with the `replace` directives of its own `go.mod`**, copied into `libs/knieriem-xinv/go.mod`: they point to the author's forks of pdfcpu, gopdf and gobl.cii, without which its package `facturx` does not build. It only embeds; the invoice number, date and supplier name of its XMP are passed separately (those of EN16931_Einfach).
+- **jxsl13 validates in two passes for a non-XRechnung document.** Its XRechnung 3.0.2 rule pack runs the embedded schema check, then refuses any other profile (`ErrorUnsupportedProfile`); the document is then validated again with its default pack (EN 16931 rules, no schema). Both packs refuse the Extension and CVD documents ("fail closed"), 30 of the 36 valid cases it rejects. `ParseValidate_Large` is skipped: the 1.1 MB base64 attachment of the file exceeds the 1 MB per text node limit of its bounded API. The simpler path of its CLI (`einvoice.ParseReader` + `inv.Validate()`, no schema check) scores 78 instead of 77 for Germany on the cases.
+- **The GOBL libraries** (gobl.cii, gobl.de, gobl.peppol, gobl.xinvoice) validate the GOBL envelope they import, with GOBL's rules (`GOBL-…` codes), which reject the test VAT identifiers of the corpus and of the cases. gobl.cii imports an XRechnung CII under its generic format, without the German addons of gobl.de. gobl.peppol declares the `peppol-bis-v3` addon by hand (its formats only declare EN 16931 on import); its rules R010 and R020 (electronic address) fire on almost every document of the cases, whose addresses use the EAS code `EM`. gobl.xinvoice, frozen on an old GOBL without rule codes, reports one `path: message` per error, refuses UBL credit notes and panics on 3 cases (recorded as errors).
+- **gobl.de reports one entry per GOBL fault since 2026-12-07.** Its `TestCases` used to join all the faults of a document into one message. A valid EN 16931 CII case rejected with GOBL faults and BR-CO-25 (which the reference does not check) then counted as tolerated, the GOBL faults having no identifier the scoring reads. Reported one by one, as for the other libraries, these faults count against it: on the cases of 2026-12-06 and with the same version, its score for Germany goes from 24 to 11 (EN 16931, CII: 73 to 20).
 - **fX is built from a local clone.** `go get` rejects the module archive of solarpush/fX (a file name contains a carriage return); `run.sh setup` clones the repository into `.deps/` and `libs/solarpush-fx/go.mod` references it with `replace`.
 - **pdf0 does not expose extraction on its own.** The XML is only reachable through `ValidateFacturX`, which checks the whole PDF: pdf0 therefore appears in `CheckPDF`, not in `Extract`.
 - **kanjo is restricted to the `en16931` rule set.** The default set includes the French rules and rejects the 26 German examples.
 - **pdfcpu writes a `config.yml`** and certificates into the user's configuration directory (`~/Library/Application Support/pdfcpu` on macOS), unless `model.ConfigPath = "disable"`. Each module that depends on pdfcpu sets it in an `init()` (`noconfig_test.go`). gopdfattach tries to do it itself, but with the value `"disabled"`, which pdfcpu does not recognize.
 - **papierleicht compiles its rules on the first call** (about one second) into a temporary cache folder; the benchmark creates the validator only once.
+- **The floors.** seehuhn's typed layer refuses `/AFRelationship` and the catalog's `/AF` below PDF 2.0: the recipe writes these dictionaries by hand for the PDF 1.7 hosts. pdfkit decodes every stream of the file, images included, in parallel over `GOMAXPROCS` goroutines before it extracts: its CPU time is about 2.7 times its wall-clock time. Like the pdfcpu recipe, both replace the XMP with a minimal template.
 - `TestDetail` (in several modules) lists the rules that reject valid XML files.
-- **What the conformance cases show** ([`../cases`](../cases/README.md)): andee applies the BR-DE rules to every document, so it rejects every plain EN 16931 invoice; kanjo has no XRechnung rule set (`cius.fr`, `en16931`, `kanjo`, `orderx`); papierleicht answers `UNSUPPORTED` for a plain EN 16931 UBL invoice; taha and angelo read CII only; fX rejects any document without a Factur-X profile (`PROFILE REQUIRED`); gobl.de rejects the test VAT identifiers of the cases (`GOBL-DE-TAX-IDENTITY-01`).
+- **What the conformance cases show** ([`../cases`](../cases/README.md)): andee applies the BR-DE rules to every document, so it rejects every plain EN 16931 invoice; kanjo has no XRechnung rule set (`cius.fr`, `en16931`, `kanjo`, `orderx`); papierleicht answers `UNSUPPORTED` for a plain EN 16931 UBL invoice; taha and angelo read CII only; fX rejects any document without a Factur-X profile (`PROFILE REQUIRED`); the GOBL libraries reject the test VAT identifiers of the cases (`GOBL-DE-TAX-IDENTITY-01`).
 
 ## Results of 2026-12-06
 
-One full run of the campaign on 2026-12-06 (local time, UTC+1): surveys from 19:34 to 19:35, timings from 19:35 to 19:45, conformance cases at 22:20, after the passes of the cross-language campaign. Apple M4 Pro on mains power, high performance mode (`powermode 2`), Go 1.27.4 for every module. Every library is at its latest release (commit `2437608`): ZeRechnung v0.3.0, speedata v0.1.1 (v0.0.23 before), litho v0.0.24 (v0.0.18 before); the twelve others did not publish a new version. ZeRechnung is measured over 3 runs, like the other libraries (6 on 2026-11-22). The machine was not idle during the timings: Spotlight was indexing the new dependencies, and Docker and Chrome were running (load average around 8). The tables are in [`results/2026-12-06/tables.md`](results/2026-12-06/tables.md), with, for each operation, the bytes and the number of allocations of one call (`go test -benchmem`); the analysis, with what changed since 2026-11-22 and why, is in [`results/2026-12-06/ANALYSIS.md`](results/2026-12-06/ANALYSIS.md).
+One full run of the campaign on 2026-12-06 (local time, UTC+1), with the 16 modules of that date: surveys from 19:34 to 19:35, timings from 19:35 to 19:45, conformance cases at 22:20, after the passes of the cross-language campaign. Apple M4 Pro on mains power, high performance mode (`powermode 2`), Go 1.27.4 for every module. Every library is at its latest release (commit `2437608`): ZeRechnung v0.3.0, speedata v0.1.1 (v0.0.23 before), litho v0.0.24 (v0.0.18 before); the thirteen others did not publish a new version. Every module is measured over 3 runs. The machine was not idle during the timings: Spotlight was indexing the new dependencies, and Docker and Chrome were running (load average around 8). The tables are in [`results/2026-12-06/tables.md`](results/2026-12-06/tables.md), with, for each operation, the bytes and the number of allocations of one call (`go test -benchmem`); the analysis, with what changed since 2026-11-22 and why, is in [`results/2026-12-06/ANALYSIS.md`](results/2026-12-06/ANALYSIS.md). The nine modules added on 2026-12-07 (audren, gobl.cii, gobl.peppol, gobl.xinvoice, jxsl13, xinv, surfeur and the seehuhn and pdfkit floors) were not part of this run.
 
-- The package is the fastest on every operation, and it allocates the least on each one: 29 KB in 104 allocations to parse a 13 KB invoice, when tokenization alone with `encoding/xml` takes 31 KB and 711; a single 8 KB allocation to write it; 219 KB to embed it into a PDF, against 1.2 MB for pdf0.
-- The full check of a PDF takes 579 µs, against 832 µs on 2026-11-22, and allocates 154 KB in 818 allocations instead of 701 KB in 2,376 (ritoon/zerechnung#91, #112 and #151). DCNWS, the next one, takes 1.10 ms. The extraction of the 149 KB PDF went from 30.0 to 23.3 µs (ritoon/zerechnung#151); parsing, validation, writing and embedding moved by −2 to +6%.
+- On each operation, the fastest library and the one that allocates the least is ZeRechnung. The next ones: extraction of the 149 KB PDF, speedata 73.6 µs (×3.2) and litho 105 µs; parsing 13 KB, angelo and fX 113 and 114 µs (×6.1); validation of 13 KB, fX 115 µs (×4.4, but it rejects the 26 valid files) and pdf0 130 µs (×5.0); writing 13 KB, fX 20.0 µs (×6.1) and dotwave 20.9 µs; embedding into the host with an xref stream, pdf0 459 µs (×5.1); checking the 149 KB PDF, DCNWS 1.10 ms (×1.9) and pdf0 2.21 ms. Parsing 13 KB takes 29 KB in 104 allocations, when tokenization alone with `encoding/xml` (floor) takes 31 KB and 711.
 - speedata v0.1.1 now raises BR-CL-25 on the two valid files that the CEN artifacts flag (2/26 instead of 0); its validation of the 13 KB XML takes 1.87 ms instead of 1.06 ms, with 87,642 allocations instead of 46,459. litho v0.0.24 embeds into the host with an xref stream in 38.54 ms instead of 34.63 ms. The libraries whose version did not change moved by −9.5 to +7.6% (median −1.1%).
 
 ### Confidence by country
 
-Conformance cases of [`../cases`](../cases/README.md), run on 2026-12-06 at 22:20 with the module versions of this campaign (ZeRechnung v0.3.0, the version of `libs/ritoon-zerechnung/go.mod`; the cases come from its commit `9b9f489`). Score out of 100: 100 × √(S × D), S the share of valid cases accepted, D the mean detection of the expected rules (1 raised, 0.5 rejected otherwise, 0 accepted); Germany is the mean of four parts, EN 16931 and XRechnung 3.0.2, each in CII and UBL. Reference: KoSIT validator 1.6.3 with the XRechnung 3.0.2 configuration of 2026-08-31. Details, rules raised by family: [`results/2026-12-06/tables.md`](results/2026-12-06/tables.md).
+Conformance cases of [`../cases`](../cases/README.md), run on 2026-12-06 at 22:20 with the module versions of this campaign. Score out of 100: 100 × √(S × D), S the share of valid cases accepted, D the mean detection of the expected rules (1 raised, 0.5 rejected otherwise, 0 accepted); Germany is the mean of four parts, EN 16931 and XRechnung 3.0.2, each in CII and UBL. Reference: KoSIT validator 1.6.3 with the XRechnung 3.0.2 configuration of 2026-08-31. Details, rules raised by family: [`results/2026-12-06/tables.md`](results/2026-12-06/tables.md).
 
 | Library | Germany | EN 16931, CII | EN 16931, UBL | XRechnung, CII | XRechnung, UBL | Valid accepted | Invalid rejected |
 |---|---|---|---|---|---|---|---|
-| **ZeRechnung** | **100** | 100 | 100 | 100 | 100 | 208/208 | 351/351 |
-| pdf0 | **93** | 92 | 93 | 92 | 95 | 204/208 | 301/351 |
-| DCNWS | **81** | 98 | 100 | 64 | 63 | 193/208 | 236/351 |
-| papierleicht | **63** | 83 | 0 | 88 | 82 | 153/208 | 348/351 |
-| kanjo | **61** | 91 | 58 | 47 | 47 | 163/208 | 193/351 |
-| andee | **37** | 0 | 0 | 74 | 74 | 164/208 | 265/351 |
-| gobl.de | **24** | 73 | 0 | 11 | 13 | 19/208 | 341/351 |
-| taha | **20** | 39 | 0 | 40 | 0 | 82/208 | 209/351 |
-| angelo | **11** | 0 | 0 | 43 | 0 | 29/208 | 350/351 |
-| fX | **0** | 0 | 0 | 0 | 0 | 0/208 | 351/351 |
+| ZeRechnung ‡ | 100 | 100 | 100 | 100 | 100 | 208/208 | 351/351 |
+| pdf0 | 93 | 92 | 93 | 92 | 95 | 204/208 | 301/351 |
+| DCNWS | 81 | 98 | 100 | 64 | 63 | 193/208 | 236/351 |
+| papierleicht | 63 | 83 | 0 | 88 | 82 | 153/208 | 348/351 |
+| kanjo | 61 | 91 | 58 | 47 | 47 | 163/208 | 193/351 |
+| andee | 37 | 0 | 0 | 74 | 74 | 164/208 | 265/351 |
+| gobl.de † | 24 | 73 | 0 | 11 | 13 | 19/208 | 341/351 |
+| taha | 20 | 39 | 0 | 40 | 0 | 82/208 | 209/351 |
+| angelo | 11 | 0 | 0 | 43 | 0 | 29/208 | 350/351 |
+| fX | 0 | 0 | 0 | 0 | 0 | 0/208 | 351/351 |
 
-- **The cases come from ZeRechnung's own mutation tests**: its score is an upper bound. It now accepts the 208 valid cases. On 2026-11-22, it rejected a CII invoice with `TestIndicator` (CII-SR-002, a warning for the reference), which its Factur-X EN16931 schema did not allow; since commit [`218a2f2`](https://github.com/ritoon/zerechnung/commit/218a2f2), a plain EN 16931 XML is checked against the full CII D16B schema, as in KoSIT.
-- **The other scores did not change**: the rated libraries kept their version. speedata, whose module has no `TestCases`, and litho, which only checks a whole PDF, are not rated.
+‡ The mutation cases come from ZeRechnung's own tests (the [selection bias](../cases/README.md#limits)): it was written against them, the other libraries were not. Its score is an upper bound, not comparable with the others. The cases come from its commit `9b9f489`; the KoSIT test suite, written independently, makes up 86 of the 208 valid cases.
+
+† With the adapter of this run, which joined the faults of a document into one message: 11 with one entry per fault, the adapter since 2026-12-07 (see [Known specifics](#known-specifics)).
+
+- **The other scores did not change** since 2026-11-22: the rated libraries kept their version. speedata, whose module has no `TestCases`, and litho, which only checks a whole PDF, are not rated. ZeRechnung went from 99 to 100: on 2026-11-22 it rejected a CII invoice with `TestIndicator` (CII-SR-002, a warning for the reference).
 - **pdf0** (formalis) runs the official rules for each syntax and CIUS and raises the BR-DE and Peppol rules; it misses part of the BR-CO and BR-CL rules.
 - **DCNWS** applies EN 16931 in both syntaxes almost like the reference, but no BR-DE rule: it scores 63 to 64 on XRechnung.
 - kanjo and gobl.de reject the 13 and 14 valid EN 16931 CII cases under BR-CO-25, which no CEN artifact checks; these rejections are not counted against them (see [`../cases`](../cases/README.md#the-score)).
+- **The modules added on 2026-12-07**, run on the same cases with the same versions as above, on 2026-12-07: jxsl13 77 (EN 16931 CII 84, UBL 63; XRechnung CII 85, UBL 75), gobl.cii 7, gobl.xinvoice 4, gobl.peppol 0. audren, surfeur and xinv do not validate.
 
 ## Results of 2026-11-16
 
@@ -133,10 +161,12 @@ The `bench_ritoon-zerechnung.txt` and `survey_ritoon-zerechnung.txt` files measu
 ## Adding a library
 
 1. Create `libs/<module>/`, named after the module the library publishes (github.com/owner/repo → `owner-repo`, lowercased), with a `go.mod` whose module path is `github.com/ritoon/invoice-bench/go/libs/<module>` and that depends on `github.com/ritoon/invoice-bench/go/harness` through `replace … => ../../harness`.
-2. Write `extract`, `parse`, `validate`, `write` or `embed` functions according to what the library can do, and pass them to the functions of `harness`.
-3. Add a `TestSurvey`, then the folder name to `MODULES` in `run.sh`, and a display name to `names` in `report/main.go`.
-4. Describe the library in [`COVERAGE.md`](COVERAGE.md): a row in the table of measured libraries, and its column in the coverage matrix.
+2. Write `extract`, `parse`, `validate`, `write` or `embed` functions according to what the library can do, through its documented API and with the most complete rule set it has offline, and pass them to the functions of `harness`. A validation reports each finding of the library as one entry.
+3. Add a `TestSurvey`, then the folder name to `MODULES` in `run.sh` (alphabetical order), and the library to `GoLibs` in [`../cases/golibs.go`](../cases/golibs.go): folder, short name, module path, and whether it is a floor. Both report tools and the site read this list.
+4. Describe the library in [`COVERAGE.md`](COVERAGE.md): a row in the table of measured libraries, and its call in the table above.
+
+Library authors are welcome to correct how their library is called: an issue or a pull request on the module is enough.
 
 ## Licenses
 
-The code in this folder is under the MIT license, like the repository. The modules download third-party libraries under their own licenses, including AGPL-3.0 (dotwave, litho, fX), BSL 1.1 (kanjo) and MPL-2.0 (papierleicht); they are only used by these benchmarks and are not imported by the `zerechnung` package. The ZUGFeRD corpus (Apache-2.0) is downloaded, not versioned here.
+The code in this folder is under the MIT license, like the repository. The modules download third-party libraries under their own licenses, including AGPL-3.0 (dotwave, litho, fX), BSL 1.1 (kanjo) and MPL-2.0 (papierleicht); the others are under MIT, BSD-3-Clause or Apache-2.0 ([`COVERAGE.md`](COVERAGE.md#measured-libraries)). They are only used by these benchmarks. The ZUGFeRD corpus (Apache-2.0) is downloaded, not versioned here.

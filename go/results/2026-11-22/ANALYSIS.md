@@ -1,5 +1,7 @@
 # Analysis of the Go campaign of 2026-11-22
 
+> **Note (2026-12-07).** This analysis was written when these benches still took ZeRechnung as their subject, before the repository compared every library alike ([Impartiality](../../../README.md#impartiality)). Its sections on ZeRechnung are its author's notes, kept as a record; the figures are those of [`tables.md`](tables.md), and the summary of the latest run, written for every library alike, is in the [README](../../README.md).
+
 Measured on 2026-11-22 on fourteen existing Go libraries and on ZeRechnung at commit [`3a3b11a`](https://github.com/ritoon/zerechnung/commit/3a3b11a2fcf31dc9ae320a86101b1a3e87fcc55b) (30 commits after [v0.1.0](https://github.com/ritoon/zerechnung/releases/tag/v0.1.0)), with the same harness and on the same machine: response time and, for the first time, allocations per call. The full tables are in [`tables.md`](tables.md), the raw outputs next to it; the harness, how each library is called and the known specifics are in [`go/README.md`](../../README.md). The libraries, their licenses and what they cover of the standard are in [`go/COVERAGE.md`](../../COVERAGE.md). The libraries of the eight other languages are compared in [`results/2026-11-22/ANALYSIS.md`](../../../results/2026-11-22/ANALYSIS.md).
 
 Both embedding benchmarks were measured again the same day, after the host PDFs were fixed (see [Results of 2026-11-22](https://github.com/ritoon/invoice-bench/blob/6a86b023dd810dae8ca14fc484cf22a77ac6f4de/go/README.md#results-of-2026-11-22) in `go/README.md` as of that run): the embedding figures below are those of `tables.md`, from that second measurement. The other operations do not use the hosts.
@@ -118,6 +120,8 @@ The [table](tables.md#allocations-per-call) gives, for one call of each operatio
 4. **Rewriting the whole PDF.** The libraries that rewrite the whole file to add an attachment pay the cost of serializing 136 KB and several thousand objects. An incremental update only writes the new or modified objects (FileSpec, invoice stream, names tree, Catalog, XMP) and a new xref section. That is what ZeRechnung does: 89 µs on the host with a classic xref table, 92 µs on the host with an xref stream.
 
 ## Objectives and results of ZeRechnung
+
+ZeRechnung's own development objectives, kept as a record: they are not a criterion of this bench.
 
 The objectives started from the best **correct** result measured for each operation among the other libraries. ZeRechnung is measured with the same harness, on the same machine, on the same day.
 

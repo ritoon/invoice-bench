@@ -3,8 +3,9 @@ module github.com/ritoon/invoice-bench/go/libs/invopop-gobl.de.xinvoice
 go 1.26
 
 require (
-	github.com/ritoon/invoice-bench/go/harness v0.0.0
+	github.com/invopop/gobl v0.512.0
 	github.com/invopop/gobl.de.xinvoice v0.0.10
+	github.com/ritoon/invoice-bench/go/harness v0.0.0
 )
 
 require (
@@ -17,7 +18,6 @@ require (
 	github.com/expr-lang/expr v1.17.8 // indirect
 	github.com/go-jose/go-jose/v4 v4.1.6 // indirect
 	github.com/google/uuid v1.6.0 // indirect
-	github.com/invopop/gobl v0.512.0 // indirect
 	github.com/invopop/gobl.cii v0.83.0 // indirect
 	github.com/invopop/gobl.ubl v0.101.0 // indirect
 	github.com/invopop/jsonschema v0.14.0 // indirect

@@ -27,6 +27,7 @@ import (
 	"fmt"
 	"io/fs"
 	"log"
+	"math"
 	"net/http"
 	"os"
 	"path"
@@ -56,6 +57,7 @@ func main() {
 		log.Fatal("web/index.html not found: run the command from the site folder")
 	}
 
+	goLibsDir = filepath.Join(*root, "go", "libs")
 	var err error
 	if *resDir == "" {
 		if *resDir, err = latest(filepath.Join(*root, "results")); err != nil {
@@ -218,21 +220,22 @@ type Lib struct {
 	ID      string `json:"id"` // lang/lib, as in the raw records
 	Name    string `json:"name"`
 	Lang    string `json:"lang"`
-	Kind    string `json:"kind"` // library, floor, xslt (official XSLT run through Saxon), self
+	Kind    string `json:"kind"` // library, floor, xslt (official XSLT run through Saxon)
 	Pkg     string `json:"pkg,omitempty"`
 	Version string `json:"version,omitempty"`
+	// OneCore marks a Go library measured a second time with GOMAXPROCS=1, in
+	// the resources pass.
+	OneCore bool `json:"oneCore,omitempty"`
 }
 
-// The ZeRechnung Go package and its second round at GOMAXPROCS=1.
-const (
-	goLib     = "ZeRechnung"
-	goOneCore = "ZeRechnung, GOMAXPROCS=1"
-)
+// goLibsDir is the go/libs folder, whose go.mod files give the versions of
+// the Go libraries.
+var goLibsDir = filepath.Join("..", "go", "libs")
 
 // displayNames are the names the READMEs use, when they differ from the
-// identifiers of the raw records.
+// identifiers of the raw records (the Go libraries take theirs from
+// cases.GoLibs).
 var displayNames = map[string]string{
-	"go/" + goOneCore:                 "ZeRechnung, 1 core",
 	"c/mupdf":                         "MuPDF",
 	"c/qpdf-c":                        "qpdf (C API)",
 	"cpp/kura":                        "Kura",
@@ -279,14 +282,15 @@ var xslt = map[string]bool{
 }
 
 func newLib(lang, lib, pkg, version string) Lib {
+	if lang == "go" {
+		return newGoLib(lib)
+	}
 	id := lang + "/" + lib
 	l := Lib{ID: id, Name: lib, Lang: lang, Kind: "library", Pkg: pkg, Version: version}
 	if n, ok := displayNames[id]; ok {
 		l.Name = n
 	}
 	switch {
-	case lang == "go" && strings.HasPrefix(lib, goLib):
-		l.Kind = "self"
 	case floors[id]:
 		l.Kind = "floor"
 	case xslt[id]:
@@ -294,6 +298,26 @@ func newLib(lang, lib, pkg, version string) Lib {
 	}
 	if l.Pkg == lib {
 		l.Pkg = ""
+	}
+	return l
+}
+
+// newGoLib describes the Go library of the lib of a Go record: a module of
+// go/libs, possibly measured at GOMAXPROCS=1 (cases.LookupGo), with the
+// version of the library that its go.mod requires. Its id is go/<module>,
+// whichever name the record used.
+func newGoLib(lib string) Lib {
+	g, oneCore := cases.LookupGo(lib)
+	l := Lib{ID: "go/" + g.Dir, Name: g.Name, Lang: "go", Kind: "library", Pkg: g.Module, OneCore: oneCore}
+	if g.Floor {
+		l.Kind = "floor"
+	}
+	if oneCore {
+		l.ID += cases.OneCore
+		l.Name += ", 1 core"
+	}
+	if g.Module != "" && strings.Contains(g.Module, ".") {
+		l.Version = goModVersion(filepath.Join(goLibsDir, g.Dir, "go.mod"), g.Module)
 	}
 	return l
 }
@@ -467,13 +491,12 @@ func buildPerf(dir string, run Run) (*Perf, error) {
 			if r.Status == "unsupported" {
 				return
 			}
-			id := r.Lang + "/" + r.Lib
+			// The version of a Go record is that of the Go toolchain:
+			// newGoLib reads the library's from its go.mod.
+			lib := newLib(r.Lang, r.Lib, r.Pkg, r.Version)
+			id := lib.ID
 			if _, ok := libs[id]; !ok {
-				version := r.Version
-				if r.Lang == "go" {
-					version = "" // the Go version, not the package's
-				}
-				libs[id] = newLib(r.Lang, r.Lib, r.Pkg, version)
+				libs[id] = lib
 			}
 			row := Row{Lib: id, Bench: r.Bench, Status: r.Status, Note: r.Note,
 				Child: strings.Contains(r.Note, "child process")}
@@ -485,7 +508,7 @@ func buildPerf(dir string, run Run) (*Perf, error) {
 			}
 			if r.BytesPerOp > 0 {
 				row.Bytes, row.Allocs = r.BytesPerOp, r.AllocsPerOp
-			} else if a, ok := allocs[allocKey{id, r.Bench}]; ok && row.Status == "ok" {
+			} else if a, ok := allocs[allocKey{r.Lang + "/" + r.Lib, r.Bench}]; ok && row.Status == "ok" {
 				row.Bytes = *a.Bytes
 				if a.Allocs != nil {
 					row.Allocs = *a.Allocs
@@ -520,7 +543,7 @@ func summarize(rows []Row, libs map[string]Lib) []LangSummary {
 	names := map[string]map[string]bool{}
 	for _, r := range rows {
 		l := libs[r.Lib]
-		if r.Status != "ok" || r.RSS <= 0 || r.Child || r.Lib == "go/"+goOneCore {
+		if r.Status != "ok" || r.RSS <= 0 || r.Child || l.OneCore {
 			continue
 		}
 		rss[l.Lang] = append(rss[l.Lang], r.RSS)
@@ -592,30 +615,6 @@ type Flag struct {
 	Error  string   `json:"error,omitempty"`
 }
 
-// goLibs are the modules of go/libs, named after the module they measure
-// (and naming the raw outputs), their display name (as in go/report) and the
-// module path of the library.
-var goLibs = []struct{ dir, name, module string }{
-	{"speedata-einvoice", "speedata", "github.com/speedata/einvoice"},
-	{"andeedotnet-go-xinvoice", "andee", "github.com/andeedotnet/go-xinvoice"},
-	{"dotwavehq-go-einvoice", "dotwave", "github.com/dotwavehq/go-einvoice"},
-	{"invopop-gobl.de.xinvoice", "gobl.de", "github.com/invopop/gobl.de.xinvoice"},
-	{"angelodlfrtr-go-invoice-generator", "angelo", "github.com/angelodlfrtr/go-invoice-generator"},
-	{"papierleicht-go-e-rechnung-validator", "papierleicht", "github.com/papierleicht/go-e-rechnung-validator"},
-	{"dcnws-invoicekit.go", "DCNWS", "github.com/dcnws/invoicekit.go"},
-	{"mgilbir-pdf0", "pdf0", "github.com/mgilbir/pdf0"},
-	{"gotenberg-litho", "litho", "github.com/gotenberg/litho"},
-	{"cyprienbrisset-kanjo", "kanjo", "github.com/cyprienbrisset/kanjo"},
-	{"tahayassine-facturx-go", "taha", "github.com/tahayassine/facturx-go"},
-	{"solarpush-fx", "fX", "github.com/solarpush/fX"},
-	{"marlinkuhn-gopdfattach", "gopdfattach", "github.com/MarlinKuhn/gopdfattach"},
-	{"pdfcpu-pdfcpu", "pdfcpu", "github.com/pdfcpu/pdfcpu"},
-}
-
-// zerechnungModule is the module of go/libs that measures ZeRechnung: it
-// names its raw outputs in both campaigns.
-const zerechnungModule = "ritoon-zerechnung"
-
 // referenceLibs are tried in order to find the official XSLT run.
 var referenceLibs = []string{"java/saxon-schematron", "python/saxonche-schematron", "csharp/saxoncs", "cpp/saxonc-he"}
 
@@ -637,26 +636,20 @@ func buildCompliance(root, resDir, goDir string, run Run) (*Compliance, error) {
 		return s
 	}
 
-	// ZeRechnung, as measured by the cross-language campaign.
-	zr, err := loadGoSurvey(filepath.Join(resDir, "survey_"+zerechnungModule+".txt"))
-	if err != nil {
-		return nil, err
-	}
-	s := get(newLib("go", goLib, "github.com/ritoon/zerechnung", ""))
-	s.Validate, s.Parse, s.Extract = zr["validate"], zr["parse"], zr["extract"]
-
-	// The other Go libraries.
-	for _, m := range goLibs {
-		sv, err := loadGoSurvey(filepath.Join(goDir, "survey_"+m.dir+".txt"))
-		if errors.Is(err, fs.ErrNotExist) {
-			continue
-		} else if err != nil {
-			return nil, err
+	// The Go libraries: those of the Go campaign, then those of the
+	// cross-language campaign, which measures them too since 2026-12-07 and
+	// takes precedence.
+	for _, dir := range []string{goDir, resDir} {
+		files, _ := filepath.Glob(filepath.Join(dir, "survey_*.txt"))
+		for _, f := range files {
+			sv, err := loadGoSurvey(f)
+			if err != nil {
+				return nil, err
+			}
+			module := strings.TrimSuffix(strings.TrimPrefix(filepath.Base(f), "survey_"), ".txt")
+			s := get(newGoLib(module))
+			s.Validate, s.Parse, s.Extract = sv["validate"], sv["parse"], sv["extract"]
 		}
-		l := newLib("go", m.dir, m.module, goModVersion(filepath.Join(root, "go", "libs", m.dir, "go.mod"), m.module))
-		l.Name = m.name
-		s := get(l)
-		s.Validate, s.Parse, s.Extract = sv["validate"], sv["parse"], sv["extract"]
 	}
 
 	// The other languages.
@@ -723,12 +716,10 @@ func buildCompliance(root, resDir, goDir string, run Run) (*Compliance, error) {
 		if a.Lang != b.Lang {
 			return langOrder(a.Lang) < langOrder(b.Lang)
 		}
-		if (a.Kind == "self") != (b.Kind == "self") {
-			return a.Kind == "self"
-		}
 		return strings.ToLower(a.Name) < strings.ToLower(b.Name)
 	})
 
+	var err error
 	if c.Countries, err = buildConfidence(filepath.Join(root, "cases"), resDir, goDir); err != nil {
 		return nil, err
 	}
@@ -823,6 +814,9 @@ type ConfidenceLib struct {
 	Exact     int         `json:"exact"`
 	Tolerated int         `json:"tolerated,omitempty"`
 	Parts     []PartScore `json:"parts"`
+	// CaseSource marks a library whose own tests produced mutation cases
+	// (cases.CaseSources): its score is an upper bound.
+	CaseSource bool `json:"caseSource,omitempty"`
 }
 
 // PartScore is a library's result on one part; Run is false when the
@@ -834,9 +828,10 @@ type PartScore struct {
 	Run   bool    `json:"run"`
 }
 
-// buildConfidence scores the cases_*.jsonl files of both campaigns: from the
-// cross-language one, every library but the Go ones (ZeRechnung aside),
-// which the Go campaign rates.
+// buildConfidence scores the cases_*.jsonl files of both campaigns: every
+// library of the cross-language one, and the Go libraries of the Go campaign
+// that the cross-language one did not run (before 2026-12-07, it ran
+// ZeRechnung alone in Go).
 func buildConfidence(casesDir, resDir, goDir string) ([]Country, error) {
 	idx, err := cases.LoadIndex(casesDir)
 	if err != nil {
@@ -850,24 +845,20 @@ func buildConfidence(casesDir, resDir, goDir string) ([]Country, error) {
 	if err != nil {
 		return nil, err
 	}
-	var runs []cases.Run
+	runs := cross
+	crossGo := map[string]bool{}
 	for _, r := range cross {
-		if r.Lang != "go" || r.Lib == zerechnungModule {
-			runs = append(runs, r)
+		if r.Lang == "go" {
+			crossGo[newGoLib(r.Lib).ID] = true
 		}
 	}
 	for _, r := range gor {
-		if r.Lib != zerechnungModule {
+		if r.Lang == "go" && !crossGo[newGoLib(r.Lib).ID] {
 			runs = append(runs, r)
 		}
 	}
 	if len(runs) == 0 {
 		return nil, nil
-	}
-	goNames := map[string]string{}
-	goModules := map[string]string{}
-	for _, m := range goLibs {
-		goNames[m.dir], goModules[m.dir] = m.name, m.module
 	}
 
 	var out []Country
@@ -896,21 +887,11 @@ func buildConfidence(casesDir, resDir, goDir string) ([]Country, error) {
 			if !cs.Run {
 				continue
 			}
-			var lib Lib
-			switch {
-			case l.Lang == "go" && l.Lib == zerechnungModule:
-				lib = newLib("go", goLib, "github.com/ritoon/zerechnung", "")
-			case l.Lang == "go":
-				lib = newLib("go", l.Lib, goModules[l.Lib], l.Version)
-				if n, ok := goNames[l.Lib]; ok {
-					lib.Name = n
-				}
-			default:
-				lib = newLib(l.Lang, l.Lib, l.Pkg, l.Version)
-			}
+			lib := newLib(l.Lang, l.Lib, l.Pkg, l.Version)
 			t := cs.Total
 			cl := ConfidenceLib{Lib: lib, Score: cs.Note, S: t.S(), D: t.D(),
-				Accepted: t.Accepted, Rejected: t.Rejected, Exact: t.Exact, Tolerated: t.Tolerated}
+				Accepted: t.Accepted, Rejected: t.Rejected, Exact: t.Exact, Tolerated: t.Tolerated,
+				CaseSource: cases.CaseSources[l.Lang+"/"+l.Lib]}
 			for _, p := range parts {
 				ps, ok := cs.Parts[p]
 				if !ok {
@@ -926,11 +907,10 @@ func buildConfidence(casesDir, resDir, goDir string) ([]Country, error) {
 		}
 		sort.SliceStable(ct.Libs, func(i, j int) bool {
 			a, b := ct.Libs[i], ct.Libs[j]
-			if a.Score != b.Score {
-				return a.Score > b.Score
-			}
-			if a.Lang != b.Lang {
-				return langOrder(a.Lang) < langOrder(b.Lang)
+			// Equal rounded scores: by name, whatever the language, as in
+			// the tables of the report tools.
+			if ra, rb := math.Round(a.Score), math.Round(b.Score); ra != rb {
+				return ra > rb
 			}
 			return strings.ToLower(a.Name) < strings.ToLower(b.Name)
 		})

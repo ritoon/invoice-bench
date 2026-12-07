@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Cross-language campaign: ZeRechnung, the Go package, against the
-# TypeScript, Python, Rust, Java, C#, C, C++ and PHP libraries. See PROTOCOL.md.
+# Cross-language campaign: the e-invoicing libraries of Go, TypeScript, Python,
+# Rust, Java, C#, C, C++ and PHP, measured with the same protocol. See
+# PROTOCOL.md.
 #
 #   ./run.sh setup              corpus and host PDFs (via go/run.sh), then each language's dependencies
 #   ./run.sh survey    [lang…]  correctness surveys
@@ -15,12 +16,13 @@
 # Languages: go typescript python rust java csharp c cpp php (all by default).
 # Results go to results/<date>/ (OUT can be overridden); COUNT and BENCHTIME as
 # in PROTOCOL.md (resources: RES_COUNT, 1 by default, and RES_BENCHTIME, 1).
-# ZERECHNUNG_DIR measures a local clone of ZeRechnung (see
-# go/zerechnung.sh).
+# In Go, every module of go/libs is measured; GO_MODULES restricts the list
+# (space-separated folder names) and GO_LOCAL measures local clones (see
+# go/local.sh).
 set -euo pipefail
 cd "$(dirname "$0")"
 here=$(pwd)
-. go/zerechnung.sh
+. go/local.sh
 
 LANGS=(go typescript python rust java csharp c cpp php)
 OUT=${OUT:-results/$(date +%F)}
@@ -50,7 +52,8 @@ each() {
 			echo "   no allocation counter in the $l harness"
 		elif [ "$l" = go ]; then
 			# The Go harness takes BENCHTIME as a duration.
-			(cd go && BENCHTIME="${BENCHTIME}s" ${awake[@]+"${awake[@]}"} ./run.sh "$cmd" ritoon-zerechnung)
+			# shellcheck disable=SC2086
+			(cd go && BENCHTIME="${BENCHTIME}s" ${awake[@]+"${awake[@]}"} ./run.sh "$cmd" ${GO_MODULES:-})
 		else
 			(cd "$l" && ${awake[@]+"${awake[@]}"} ./run.sh "$cmd")
 		fi
@@ -75,41 +78,48 @@ resources() {
 	done
 }
 
-# go_resources runs each benchmark of go/libs/ritoon-zerechnung in its own
-# test binary process, under /usr/bin/time -l for the peak RSS; FX_CPU makes
-# the shared helpers report the CPU time per operation ("cpu-ns/op"). A second
-# round with GOMAXPROCS=1 shows the package confined to one core (the GC then
-# shares the measured thread's core).
+# go_resources runs each benchmark of each module of go/libs (GO_MODULES
+# restricts the list) in its own test binary process, under /usr/bin/time -l
+# for the peak RSS; FX_CPU makes the shared helpers report the CPU time per
+# operation ("cpu-ns/op"). A second round with GOMAXPROCS=1 shows each library
+# confined to one core (the GC then shares the measured thread's core); its
+# records have the lib "<module>, GOMAXPROCS=1".
 go_resources() {
-	local dir=go/libs/ritoon-zerechnung tmp out="$OUT/resources_go.jsonl" ver b rss procs lib
+	local tmp out="$OUT/resources_go.jsonl" ver m dir b rss procs lib
 	tmp=$(mktemp -d)
-	zerechnung_version "$dir"
-	(export GOFLAGS=$(zerechnung_goflags "$dir") && cd "$dir" && go test -c -o "$tmp/zerechnung.test" .)
 	ver=$(go version | awk '{print $3}')
 	: >"$out"
-	for procs in "" 1; do
-		lib="ZeRechnung"
-		[ -n "$procs" ] && lib="ZeRechnung, GOMAXPROCS=1"
-		for b in $(cd "$dir" && "$tmp/zerechnung.test" -test.list '^Benchmark' | sed 's/^Benchmark//'); do
-			(cd "$dir" && env FX_CPU=1 ${procs:+GOMAXPROCS=$procs} /usr/bin/time -l -o "$tmp/time" "$tmp/zerechnung.test" -test.run '^$' \
-				-test.bench "^Benchmark$b\$" -test.benchmem -test.count "$COUNT" -test.benchtime "${BENCHTIME}s") >"$tmp/out" 2>&1 || true
-			rss=$(awk '/maximum resident set size/ {print $1}' "$tmp/time")
-			awk -v b="$b" -v ver="$ver" -v rss="${rss:-0}" -v lib="$lib" '
-				index($1, "Benchmark" b) == 1 && ($1 == "Benchmark" b || index($1, "Benchmark" b "-") == 1) {
-					iters = $2
-					for (i = 3; i < NF; i++) {
-						if ($(i + 1) == "ns/op") ns = ns (ns == "" ? "" : ",") $i
-						if ($(i + 1) == "cpu-ns/op") cpu = cpu (cpu == "" ? "" : ",") $i
-						if ($(i + 1) == "B/op") bop = $i
-						if ($(i + 1) == "allocs/op") aop = $i
+	for m in ${GO_MODULES:-$(go/run.sh list)}; do
+		dir=go/libs/$m
+		[ "$m" = solarpush-fx ] && [ ! -d go/.deps/solarpush-fx ] && { echo "   $m: run go/run.sh setup first" >&2; continue; }
+		(export GOFLAGS=$(local_goflags "$dir") && cd "$dir" && go test -c -o "$tmp/$m.test" .) || { echo "   $m: build failed" >&2; continue; }
+		for procs in "" 1; do
+			lib=$m
+			[ -n "$procs" ] && lib="$m, GOMAXPROCS=1"
+			for b in $(cd "$dir" && "$tmp/$m.test" -test.list '^Benchmark' | sed 's/^Benchmark//'); do
+				(cd "$dir" && env FX_CPU=1 ${procs:+GOMAXPROCS=$procs} /usr/bin/time -l -o "$tmp/time" "$tmp/$m.test" -test.run '^$' -test.v \
+					-test.bench "^Benchmark$b\$" -test.benchmem -test.count "$COUNT" -test.benchtime "${BENCHTIME}s") >"$tmp/out" 2>&1 || true
+				# A benchmark the library cannot run skips as UNSUPPORTED (printed
+				# with -test.v): no record.
+				grep -q 'UNSUPPORTED' "$tmp/out" && continue
+				rss=$(awk '/maximum resident set size/ {print $1}' "$tmp/time")
+				awk -v b="$b" -v ver="$ver" -v rss="${rss:-0}" -v lib="$lib" '
+					index($1, "Benchmark" b) == 1 && ($1 == "Benchmark" b || index($1, "Benchmark" b "-") == 1) {
+						iters = $2
+						for (i = 3; i < NF; i++) {
+							if ($(i + 1) == "ns/op") ns = ns (ns == "" ? "" : ",") $i
+							if ($(i + 1) == "cpu-ns/op") cpu = cpu (cpu == "" ? "" : ",") $i
+							if ($(i + 1) == "B/op") bop = $i
+							if ($(i + 1) == "allocs/op") aop = $i
+						}
 					}
-				}
-				END {
-					status = ns == "" ? "fail" : "ok"
-					printf "{\"lang\":\"go\",\"lib\":\"%s\",\"version\":\"%s\",\"bench\":\"%s\",\"status\":\"%s\"", lib, ver, b, status
-					if (ns != "") printf ",\"ns_per_op\":[%s],\"cpu_ns_per_op\":[%s],\"iters\":%s,\"bytes_per_op\":%s,\"allocs_per_op\":%s,\"max_rss_bytes\":%s", ns, cpu, iters, bop, aop, rss
-					print "}"
-				}' "$tmp/out" | tee -a "$out"
+					END {
+						status = ns == "" ? "fail" : "ok"
+						printf "{\"lang\":\"go\",\"lib\":\"%s\",\"version\":\"%s\",\"bench\":\"%s\",\"status\":\"%s\"", lib, ver, b, status
+						if (ns != "") printf ",\"ns_per_op\":[%s],\"cpu_ns_per_op\":[%s],\"iters\":%s,\"bytes_per_op\":%s,\"allocs_per_op\":%s,\"max_rss_bytes\":%s", ns, cpu, iters, bop, aop, rss
+						print "}"
+					}' "$tmp/out" | tee -a "$out"
+			done
 		done
 	done
 	rm -rf "$tmp"
@@ -169,7 +179,7 @@ report) report ;;
 outdated) outdated "$@" ;;
 all) setup && each survey "$@" && each cases "$@" && each bench "$@" && each alloc "$@" && resources "$@" && report ;;
 *)
-	sed -n '2,17p' "$0"
+	sed -n '2,21p' "$0"
 	exit 2
 	;;
 esac
