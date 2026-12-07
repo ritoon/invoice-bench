@@ -2,7 +2,7 @@
 
 Measured on 2026-11-22 on fourteen existing Go libraries and on ZeRechnung at commit [`3a3b11a`](https://github.com/ritoon/zerechnung/commit/3a3b11a2fcf31dc9ae320a86101b1a3e87fcc55b) (30 commits after [v0.1.0](https://github.com/ritoon/zerechnung/releases/tag/v0.1.0)), with the same harness and on the same machine: response time and, for the first time, allocations per call. The full tables are in [`tables.md`](tables.md), the raw outputs next to it; the harness, how each library is called and the known specifics are in [`go/README.md`](../../README.md). The libraries, their licenses and what they cover of the standard are in [`go/COVERAGE.md`](../../COVERAGE.md). The libraries of the eight other languages are compared in [`results/2026-11-22/ANALYSIS.md`](../../../results/2026-11-22/ANALYSIS.md).
 
-Both embedding benchmarks were measured again the same day, after the host PDFs were fixed (see [Results of 2026-11-22](../../README.md#results-of-2026-11-22) in `go/README.md`): the embedding figures below are those of `tables.md`, from that second measurement. The other operations do not use the hosts.
+Both embedding benchmarks were measured again the same day, after the host PDFs were fixed (see [Results of 2026-11-22](https://github.com/ritoon/invoice-bench/blob/6a86b023dd810dae8ca14fc484cf22a77ac6f4de/go/README.md#results-of-2026-11-22) in `go/README.md` as of that run): the embedding figures below are those of `tables.md`, from that second measurement. The other operations do not use the hosts.
 
 Since these measurements, ZeRechnung has gained many formats and national rules (see its [README](https://github.com/ritoon/zerechnung#readme)). Its times were not measured again: the sentences below describe the package of 2026-11-22.
 

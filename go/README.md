@@ -1,6 +1,6 @@
 # Go Factur-X ecosystem benchmarks
 
-This folder measures the existing Go libraries on the official ZUGFeRD corpus: response time, memory, and accuracy (extraction, parsing, validation, embedding). The libraries, their licenses and what they cover of the standard are in [`COVERAGE.md`](COVERAGE.md); the analysis of each campaign sits next to its results, in `results/<date>/ANALYSIS.md` (latest: [2026-11-22](results/2026-11-22/ANALYSIS.md)).
+This folder measures the existing Go libraries on the official ZUGFeRD corpus: response time, memory, and accuracy (extraction, parsing, validation, embedding). The libraries, their licenses and what they cover of the standard are in [`COVERAGE.md`](COVERAGE.md); the analysis of each campaign sits next to its results, in `results/<date>/ANALYSIS.md` (latest: [2026-12-06](results/2026-12-06/ANALYSIS.md)).
 
 Each folder of `libs/` is an independent Go module, named after the module it measures: the module path without the host, lowercased, with `/` replaced by `-` (`speedata-einvoice` measures github.com/speedata/einvoice). `libs/ritoon-zerechnung` measures [ZeRechnung](https://github.com/ritoon/zerechnung) at the version its `go.mod` requires, or a local clone (see `ZERECHNUNG_DIR` below).
 
@@ -65,7 +65,7 @@ The conformance cases (`TestCases`, `./run.sh cases`) run each validating librar
 
 | Module | Library | Calls |
 |---|---|---|
-| `speedata-einvoice` | speedata/einvoice v0.0.23 + pdfdisassembler v0.0.9 | `einvoice.ParseReader`, `inv.Validate`, `inv.Write`; extraction through `pdf.Open` → `EmbeddedFiles` |
+| `speedata-einvoice` | speedata/einvoice v0.1.1 + pdfdisassembler v0.0.9 | `einvoice.ParseReader`, `inv.Validate`, `inv.Write`; extraction through `pdf.Open` → `EmbeddedFiles` |
 | `andeedotnet-go-xinvoice` | andeedotnet/go-xinvoice + go-xinvoice-pdf v0.1.4 | `xinvoicepdf.ExtractXML`, `xinvoice.ParseXML`, `xinvoice.Validate`, `inv.ToXML`, `xinvoicepdf.Embed` |
 | `dotwavehq-go-einvoice` | dotwavehq/go-einvoice v0.7.1 | `zugferd.ExtractXML`, `einvoice.Parse`, `cii.NewSerializer().Serialize`, `zugferd.EmbedXML` (through temporary files) |
 | `invopop-gobl.de.xinvoice` | invopop/gobl.de.xinvoice v0.0.10 | `xinvoice.Parse`, `Envelope.Validate`, `xinvoice.Convert` |
@@ -73,7 +73,7 @@ The conformance cases (`TestCases`, `./run.sh cases`) run each validating librar
 | `papierleicht-go-e-rechnung-validator` | papierleicht/go-e-rechnung-validator v0.1.0 | `validator.ExtractXML`, `Validator.Validate`, `Validator.ValidatePDF` |
 | `dcnws-invoicekit.go` | DCNWS/invoicekit.go v0.2.13 | `facturx.Extract`, `einvoice.Parse`, `einvoice.Validate`, `einvoice.GenerateCII`, `facturx.Embed`, `hybrid.Check` |
 | `mgilbir-pdf0` | mgilbir/pdf0 v0.9.1 + formalis v0.3.1 | `pdf0.Read` + `pdf0.ValidateFacturX`, `formalis.Validate`, `pdf0.EmbedFacturX` + `Document.Write` |
-| `gotenberg-litho` | gotenberg/litho v0.0.18 | `pdf.Open` + `EmbeddedFiles`, `ValidateFacturXReport`, `Writer.RemediateFacturX` |
+| `gotenberg-litho` | gotenberg/litho v0.0.24 | `pdf.Open` + `EmbeddedFiles`, `ValidateFacturXReport`, `Writer.RemediateFacturX` |
 | `cyprienbrisset-kanjo` | cyprienbrisset/kanjo v0.3.2 | `pdfa.ExtractInvoiceXML`, `read.ReadBytes`, `rules.Validate(doc, "en16931")`, `write.WriteBytes`, `pdfa.EmbedXML` |
 | `tahayassine-facturx-go` | tahayassine/facturx-go v0.1.0 | `facturx.ExtractXML`, `cii.Decode`, `en16931.Validate`, `cii.Encode` |
 | `solarpush-fx` | solarpush/fX v1.4.0 + 6 commits (`1314f3d`) | `pdf.ExtractXML`, `cii.Parse`, `invoice.ValidateReport`, `cii.Generate` |
@@ -92,24 +92,21 @@ The conformance cases (`TestCases`, `./run.sh cases`) run each validating librar
 - `TestDetail` (in several modules) lists the rules that reject valid XML files.
 - **What the conformance cases show** ([`../cases`](../cases/README.md)): andee applies the BR-DE rules to every document, so it rejects every plain EN 16931 invoice; kanjo has no XRechnung rule set (`cius.fr`, `en16931`, `kanjo`, `orderx`); papierleicht answers `UNSUPPORTED` for a plain EN 16931 UBL invoice; taha and angelo read CII only; fX rejects any document without a Factur-X profile (`PROFILE REQUIRED`); gobl.de rejects the test VAT identifiers of the cases (`GOBL-DE-TAX-IDENTITY-01`).
 
-## Results of 2026-11-22
+## Results of 2026-12-06
 
-Apple M4 Pro on battery, high performance mode (`powermode 2`), Go 1.27.4 for every module. ZeRechnung is measured at commit [`3a3b11a`](https://github.com/ritoon/zerechnung/commit/3a3b11a), over 6 runs; the other libraries over 3. litho moves from v0.0.13 to v0.0.18. The tables are in [`results/2026-11-22/tables.md`](results/2026-11-22/tables.md), with, for each operation, the bytes and the number of allocations of one call (`go test -benchmem`); the analysis is in [`results/2026-11-22/ANALYSIS.md`](results/2026-11-22/ANALYSIS.md).
+One full run of the campaign on 2026-12-06 (local time, UTC+1): surveys from 19:34 to 19:35, timings from 19:35 to 19:45, conformance cases at 22:20, after the passes of the cross-language campaign. Apple M4 Pro on mains power, high performance mode (`powermode 2`), Go 1.27.4 for every module. Every library is at its latest release (commit `2437608`): ZeRechnung v0.3.0, speedata v0.1.1 (v0.0.23 before), litho v0.0.24 (v0.0.18 before); the twelve others did not publish a new version. ZeRechnung is measured over 3 runs, like the other libraries (6 on 2026-11-22). The machine was not idle during the timings: Spotlight was indexing the new dependencies, and Docker and Chrome were running (load average around 8). The tables are in [`results/2026-12-06/tables.md`](results/2026-12-06/tables.md), with, for each operation, the bytes and the number of allocations of one call (`go test -benchmem`); the analysis, with what changed since 2026-11-22 and why, is in [`results/2026-12-06/ANALYSIS.md`](results/2026-12-06/ANALYSIS.md).
 
-- The package is the fastest on every operation, and it allocates the least on each one: 28 KB in 104 allocations to parse a 13 KB invoice, when tokenization alone with `encoding/xml` takes 31 KB and 711; a single 8 KB allocation to write it; 226 KB to embed it into a PDF, against 1.2 MB for pdf0.
-- The full check of a PDF takes 832 µs, against 54.8 µs on 2026-11-16: since PR ritoon/zerechnung#73, it checks the PDF/A requirements across the whole file (every object, page content, fonts, JPEG 2000 images). DCNWS, the next one, takes 1.11 ms.
-
-Both embedding benchmarks (`Embed_Small`, `EmbedClassic_Small`) were measured again the same day, after the host PDFs were fixed, still in the ZeRechnung tree (commit [`8d728bd`](https://github.com/ritoon/zerechnung/commit/8d728bd), same package code as `3a3b11a`). `host.pdf` and `host_classic.pdf` had lost their `/EmbeddedFiles` tree, but their catalog kept in `/AF` the file specification of the former `factur-x.xml`, and their XMP the Factur-X schema. They are now PDF/A-3 documents with no attachment, no `/AF` and no Factur-X XMP, which `TestHostsStrict` (`libs/pdfcpu-pdfcpu`) checks. The embedding lines of the `bench_*.txt` files come from this new run (local time, UTC+1): the package over 6 runs of its whole module, from 19:35 to 19:37; litho alone, at 19:22; the other modules in a full pass, from 17:56 to 18:05. The other benchmarks do not use the hosts.
-
-On the fixed hosts, the package embeds in 92.0 µs (xref stream) and 89.4 µs (classic xref), against 98.7 and 96.2 µs, and allocates 226 KB in 376 allocations instead of 245 KB in 456 (xref stream). The other embedders also allocate a little less (pdf0 1.2 MB instead of 1.3 MB, litho 383,412 allocations instead of 394,412) and are up to 10% faster (kanjo, pdf0), except DCNWS (+5%): the host is smaller (136 KB instead of 144), but these measurements were taken at other times than the campaign, on a machine where other work was running (disturbed steps were run again). andee and kanjo still fail on `Embed_Small`.
+- The package is the fastest on every operation, and it allocates the least on each one: 29 KB in 104 allocations to parse a 13 KB invoice, when tokenization alone with `encoding/xml` takes 31 KB and 711; a single 8 KB allocation to write it; 219 KB to embed it into a PDF, against 1.2 MB for pdf0.
+- The full check of a PDF takes 579 µs, against 832 µs on 2026-11-22, and allocates 154 KB in 818 allocations instead of 701 KB in 2,376 (ritoon/zerechnung#91, #112 and #151). DCNWS, the next one, takes 1.10 ms. The extraction of the 149 KB PDF went from 30.0 to 23.3 µs (ritoon/zerechnung#151); parsing, validation, writing and embedding moved by −2 to +6%.
+- speedata v0.1.1 now raises BR-CL-25 on the two valid files that the CEN artifacts flag (2/26 instead of 0); its validation of the 13 KB XML takes 1.87 ms instead of 1.06 ms, with 87,642 allocations instead of 46,459. litho v0.0.24 embeds into the host with an xref stream in 38.54 ms instead of 34.63 ms. The libraries whose version did not change moved by −9.5 to +7.6% (median −1.1%).
 
 ### Confidence by country
 
-Conformance cases of [`../cases`](../cases/README.md), run on 2026-11-22 evening with the module versions of this campaign (ZeRechnung at the version of `libs/ritoon-zerechnung/go.mod`, commit [`724b388`](https://github.com/ritoon/zerechnung/commit/724b388); the cases come from its commit `9b9f489`). Score out of 100: 100 × √(S × D), S the share of valid cases accepted, D the mean detection of the expected rules (1 raised, 0.5 rejected otherwise, 0 accepted); Germany is the mean of four parts, EN 16931 and XRechnung 3.0.2, each in CII and UBL. Reference: KoSIT validator 1.6.3 with the XRechnung 3.0.2 configuration of 2026-08-31. Details, rules raised by family: [`results/2026-11-22/tables.md`](results/2026-11-22/tables.md).
+Conformance cases of [`../cases`](../cases/README.md), run on 2026-12-06 at 22:20 with the module versions of this campaign (ZeRechnung v0.3.0, the version of `libs/ritoon-zerechnung/go.mod`; the cases come from its commit `9b9f489`). Score out of 100: 100 × √(S × D), S the share of valid cases accepted, D the mean detection of the expected rules (1 raised, 0.5 rejected otherwise, 0 accepted); Germany is the mean of four parts, EN 16931 and XRechnung 3.0.2, each in CII and UBL. Reference: KoSIT validator 1.6.3 with the XRechnung 3.0.2 configuration of 2026-08-31. Details, rules raised by family: [`results/2026-12-06/tables.md`](results/2026-12-06/tables.md).
 
 | Library | Germany | EN 16931, CII | EN 16931, UBL | XRechnung, CII | XRechnung, UBL | Valid accepted | Invalid rejected |
 |---|---|---|---|---|---|---|---|
-| **ZeRechnung** | **99** | 96 | 100 | 100 | 100 | 207/208 | 351/351 |
+| **ZeRechnung** | **100** | 100 | 100 | 100 | 100 | 208/208 | 351/351 |
 | pdf0 | **93** | 92 | 93 | 92 | 95 | 204/208 | 301/351 |
 | DCNWS | **81** | 98 | 100 | 64 | 63 | 193/208 | 236/351 |
 | papierleicht | **63** | 83 | 0 | 88 | 82 | 153/208 | 348/351 |
@@ -120,7 +117,8 @@ Conformance cases of [`../cases`](../cases/README.md), run on 2026-11-22 evening
 | angelo | **11** | 0 | 0 | 43 | 0 | 29/208 | 350/351 |
 | fX | **0** | 0 | 0 | 0 | 0 | 0/208 | 351/351 |
 
-- **The cases come from ZeRechnung's own mutation tests**: its score is an upper bound. It rejects one valid case, a CII invoice with `TestIndicator` (CII-SR-002, a warning for the reference), which its Factur-X EN16931 schema does not allow.
+- **The cases come from ZeRechnung's own mutation tests**: its score is an upper bound. It now accepts the 208 valid cases. On 2026-11-22, it rejected a CII invoice with `TestIndicator` (CII-SR-002, a warning for the reference), which its Factur-X EN16931 schema did not allow; since commit [`218a2f2`](https://github.com/ritoon/zerechnung/commit/218a2f2), a plain EN 16931 XML is checked against the full CII D16B schema, as in KoSIT.
+- **The other scores did not change**: the rated libraries kept their version. speedata, whose module has no `TestCases`, and litho, which only checks a whole PDF, are not rated.
 - **pdf0** (formalis) runs the official rules for each syntax and CIUS and raises the BR-DE and Peppol rules; it misses part of the BR-CO and BR-CL rules.
 - **DCNWS** applies EN 16931 in both syntaxes almost like the reference, but no BR-DE rule: it scores 63 to 64 on XRechnung.
 - kanjo and gobl.de reject the 13 and 14 valid EN 16931 CII cases under BR-CO-25, which no CEN artifact checks; these rejections are not counted against them (see [`../cases`](../cases/README.md#the-score)).
