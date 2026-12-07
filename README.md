@@ -56,7 +56,7 @@ Requirements:
 - PHP: PHP 8.4 or newer as CLI, with the extensions listed in [`php/COVERAGE.md`](php/COVERAGE.md), Composer 2, and `pdfdetach` (poppler);
 - curl, unzip, shasum and network access during `setup`.
 
-On an Apple M4 Pro, the accuracy surveys take about ten minutes, the conformance cases about an hour (18 minutes for TypeScript, @lucaapp/zugferd-ts taking 2.7 s per document), the timing measurements about 1 h 25 min (including 17 minutes for PHP and 16 to 18 for TypeScript, because of the slow validators), the allocations an hour and a half (including 85 minutes for TypeScript, one process per benchmark) and the CPU and memory pass about 55 minutes. Run the measurements on an idle machine, on mains power or in high performance mode, lid open (`run.sh` prevents idle sleep with `caffeinate -i`, not lid-closed sleep): another process that keeps a core busy, or a sleep, skews the times.
+On an Apple M4 Pro (run of 2026-12-06), the accuracy surveys take about ten minutes, the conformance cases about 25 minutes (19 minutes for TypeScript, @lucaapp/zugferd-ts taking 1.7 s per document), the timing measurements about 1 h 28 min (including 18 minutes for PHP and 16 for TypeScript, because of the slow validators), the allocations about 5 minutes and the CPU and memory pass about 52 minutes. Run the measurements on an idle machine, on mains power or in high performance mode, lid open (`run.sh` prevents idle sleep with `caffeinate -i`, not lid-closed sleep): another process that keeps a core busy, or a sleep, skews the times.
 
 ## Measured ZeRechnung version
 
@@ -250,21 +250,21 @@ Surveyed in the libraries' code, not in their README (files and lines in each `C
 | factur-x, Akretion (411,000/month) | Python | Factur-X 1.09 | only through a Saxon HTTP server | XSD; schematron through a server | 124 rules, through a server | no | no | no | parsing, writing |
 | drafthorse (157,000/month) | Python | Factur-X 1.0.07 | no | XSD only | no | no | no | no | no |
 | mcp-einvoicing-de | Python | no | FeRD 1.09.2 or CEN 1.3.16 (saxonche) | yes (saxonche) | no | KoSIT 3.0.2 | no | no | yes |
-| en16931 + en16931-formats (9,700 downloads) | Rust | no | CEN 1.3.17 rewritten, 447 of the 522 CII-SR and CII-DT | partial | no | KoSIT 2.6.0 | yes, 3.0.21 | partial | yes |
+| en16931 + en16931-formats (9,700 downloads) | Rust | no | CEN 1.3.17 rewritten, 447 of the 522 CII-SR and CII-DT | partial | no | KoSIT 2.6.0 | yes, 3.1.0 | partial | yes |
 | einvoice-validator | Rust | yes | CEN 1.3.17 XSLT run in Rust | only with the `fetch` feature (download) | same | same | same | no | validation |
 | erechnung-validator | Rust | yes | CEN 1.3.16 | Factur-X 1.09.2, 5 profiles | no | KoSIT 3.0.2 | no | no | validation |
 | zugferd-rs | Rust | Factur-X 1.09.2 | partial (XPath 1.0) | XSD | no | no | no | 21 veraPDF rules | yes |
 | Mustang (Java) | Java | Factur-X 1.09.2 | through the Factur-X EN16931 schematron | 5 profiles (Factur-X 1.09.2) | Flux 2 1.3.0, between French companies | KoSIT 2.4.0 | no | veraPDF, XMP, attachment | parsing |
-| phive + phive-rules | Java | CII D16B, Factur-X 1.09.2 | CEN 1.3.17 XSLT | 5 profiles (ZUGFeRD 2.5.2) | separate package | KoSIT 2.6.0, KoSIT levels | separate package | no | validation |
+| phive + phive-rules | Java | CII D16B, Factur-X 1.09.2 | CEN 1.3.17 XSLT (phoxtrot) | 5 profiles (ZUGFeRD 2.5.2) | separate package | KoSIT 2.6.0, phive's own levels | separate package | no | validation |
 | KoSIT validator | Java | CII D16B | CEN 1.3.16 XSLT | no | no | KoSIT 2.6.0, KoSIT levels | no | no | validation |
 | Paniolo | Java | CII D16B, Factur-X 1.09.2 | CEN 1.3.16 XSLT (KoSIT configuration) | 5 profiles | EXTENDED-CTC-FR profile only | KoSIT XRechnung 3.0.2 configuration | no | veraPDF, XMP, relationship | parsing, writing |
 | ZUGFeRD-csharp (1.8 M downloads) | C# | no | totals recomputed | parsing and writing, without rules | no | no | no | no | XRechnung UBL |
 | International.EInvoicing | C# | CII D16B | CEN 1.3.16, in-house engine | not offline | not loaded | partial (52 assertions) | separate package | no | yes |
-| Antiphon (commercial) | C# | CII D16B | CEN 1.3.16 precompiled | generation only | no | KoSIT 2.6.0, without levels | separate package | no | separate packages |
+| Antiphon (commercial) | C# | CII D16B | CEN 1.3.17 precompiled | generation only | no | KoSIT 2.6.0, without levels | separate package | no | separate packages |
 | Kura | C++ | no | no | profile inferred for the XMP | no | no | no | partial (payload, /AF, XMP) | no |
 | horstoeko/zugferd (1.25 M/month) | PHP | Factur-X, 5 profiles | not offline (KoSIT through Java) | XSD only | no | KoSIT through Java only | no | veraPDF through Java only | no |
 | dealerweb/einvoice | PHP | CII D16B, UBL | CEN 1.3.16 XSLT compiled to PHP | FeRD 1.09.2 schematron | FNFE-MPE 1.4.0 (option) | XRechnung 3.0.2, KoSIT levels | BIS 3.0.21 rewritten | no | yes |
-| intragile/php-einvoicing | PHP | CII D16B | CEN 1.3.16 schematron precompiled to PHP | Factur-X 1.09.2 schematron | no | XRechnung 2.6.0, KoSIT levels | not installed | no | yes |
+| intragile/php-einvoicing | PHP | CII D16B | CEN 1.3.16 schematron precompiled to PHP | Factur-X 1.09.2 schematron | FNFE-MPE 1.4.0.04, not installed | XRechnung 2.6.0, KoSIT levels | not installed | no | yes |
 
 No library, in any of the eight other languages, combines the full EN 16931 rules, the Factur-X profile rules, the French rules, the German rules, Peppol in CII and the container check. The closest:
 

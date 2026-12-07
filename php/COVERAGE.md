@@ -1,13 +1,18 @@
 # PHP bench: selected and excluded libraries, and coverage of the standard
 
 PHP bench of the common protocol (`../PROTOCOL.md`), compared with the Go
-package `github.com/ritoon/zerechnung`. Surveys as of 2026-11-22.
+package `github.com/ritoon/zerechnung`. Surveys as of 2026-11-22, rerun on
+2026-12-06 after the library updates of commit `2437608`
+(`../results/2026-12-06/`).
 
 - **Interpreter**: PHP 8.6.0 NTS (Homebrew, `/opt/homebrew/bin/php`),
-  libxml2 2.9.13, libxslt 1.1.35, Composer 2.11.2. Extensions checked by
+  libxml2 2.9.13, libxslt 1.1.35, Composer 2.11.3. Extensions checked by
   `./run.sh setup`: dom, libxml, xml, simplexml, xmlreader, xmlwriter,
   mbstring, gd, zlib, bcmath, fileinfo, zip, iconv, ctype (required by the
-  pinned packages), pcntl (call timeouts in the harness).
+  pinned packages), pcntl (call timeouts in the harness). The lock file
+  also requires openssl (intragile/php-einvoicing since 1.3.0, for its KSeF
+  and AEAT clients; the tecnickcom packages), curl (tecnickcom) and intl
+  (dschuppelius/php-common-toolkit), which `run.sh` does not check.
 - **OPcache and JIT**: the CLI as installed, OPcache off
   (`opcache.enable_cli=0`, the CLI default), hence no JIT. This is what a PHP
   script launched from the command line gets, and the choice is written in
@@ -28,16 +33,16 @@ package `github.com/ritoon/zerechnung`. Surveys as of 2026-11-22.
   them would slow down the measurement). None of these settings changes the
   code that runs.
 - **Two Composer environments**, with exactly pinned versions and committed
-  `composer.lock` files: `composer.json` (96 packages installed) and
+  `composer.lock` files: `composer.json` (98 packages installed) and
   `invoicesuite/composer.json` (36 packages) for horstoeko/invoicesuite,
   which declares a conflict with horstoeko/zugferd. Installed with
   `composer install --no-scripts --no-plugins --ignore-platform-req=php+
   --optimize-autoloader`: no third-party script or plugin runs at install
   time; `php+` only ignores upper bounds (php-erechnung-toolkit,
   php-pdf-toolkit, the dschuppelius/* packages and
-  mahdiabderraouf/facturx-php declare `php <8.6`). `vendor/` weighs 516 MB
+  mahdiabderraouf/facturx-php declare `php <8.6`). `vendor/` weighs 508 MB
   (including 120 MB of vampire-php's precompiled rules),
-  `invoicesuite/vendor/` 134 MB.
+  `invoicesuite/vendor/` 135 MB.
 - **No Java**: no adapter launches a JVM. Validators that need one are not
   measured: KoSIT and veraPDF in horstoeko/zugferd, KoSIT in
   horstoeko/invoicesuite, quittio and php-erechnung-toolkit, the Schematron
@@ -46,8 +51,8 @@ package `github.com/ritoon/zerechnung`. Surveys as of 2026-11-22.
   exercised: download of the KoSIT validator and of veraPDF
   (horstoeko/zugferd, horstoeko/invoicesuite), sending the invoice to the
   Docuflair service (horstoeko/invoicesuite), download of the Peppol BIS
-  rules (intragile), SMP lookup and Peppol transport
-  (php-erechnung-toolkit).
+  and France_RFE rules, KSeF and AEAT clients (intragile), SMP lookup and
+  Peppol transport (php-erechnung-toolkit).
 - **External tool**: poppler's `pdfdetach` (`/opt/homebrew/bin`), launched by
   mahdiabderraouf/facturx-php and by php-pdf-toolkit (extraction for
   php-erechnung-toolkit). Process launch time is part of the measurement.
@@ -88,23 +93,23 @@ relative to `invoicesuite/vendor/`.
 | Library | validate (flagged / 26) | parse (/ 26) | extract (/ 104) |
 |---|---|---|---|
 | horstoeko/zugferd 1.0.135 | 0 (XSD only) | 26 | 104 |
-| horstoeko/invoicesuite 0.0.44 | 0 (XSD only) | 26 | 88 |
-| atgp/factur-x 3.5.0 | 4 (XRECHNUNG rejected, XSD only) | — | 100 (90 with `validateXsd: true`, the default) |
+| horstoeko/invoicesuite 0.1.3 | 0 (XSD only) | 26 | 92 |
+| atgp/factur-x 3.5.1 | 4 (XRECHNUNG rejected, XSD only) | — | 100 (90 with `validateXsd: true`, the default) |
 | tiime/factur-x 0.3.2 | 4 (XRECHNUNG rejected, XSD only) | — | 70 |
 | tiime/cross-industry-invoice 0.3.11.1 | — | 23 | — |
 | easybill/zugferd-php 6.0.0 | 0 (XSD only) | 26 | — |
 | easybill/e-invoicing 0.4.0 | — | 24 | — |
 | mahdiabderraouf/facturx-php 2.4.0 | 4 (XRECHNUNG rejected, XSD only) | — | 100 |
-| php-erechnung-toolkit 0.23.1 | 1 (TK-ATT-EMPTY) | 26 | 104 |
+| php-erechnung-toolkit 0.24.1 | 1 (TK-ATT-EMPTY) | 26 | 104 |
 | john-wink/en16931-php 0.4.1 | 0 | 26 | — |
 | invoicepress/vampire-php 1.3.0 | **6** (BR-CL-25 ×2, CII-SR-465 ×4) | — | — |
-| intragile/php-einvoicing 1.0.2 | **6** (BR-CL-25 ×2, CII-SR-465 ×4) | 26 | 104 |
+| intragile/php-einvoicing 1.3.0 | **6** (BR-CL-25 ×2, CII-SR-465 ×4) | 26 | 104 |
 | dealerweb/einvoice 1.2.3 | **6** (BR-CL-25 ×2, CII-SR-465 ×4) | 26 | 104 |
 | quittio/core 1.1.0 | 6, not the same ones (QUITTIO-IBAN ×3, BR-CL-25 ×2, DE-USTG-03) | 26 | 104 |
 | pnscripts/pn-invoice 0.2.1 | 0 | — | — |
 | pat-o-dev/factur-x 0.8.0 | 2 (has-optional-party-name) | — | 1 |
 | stann/factur-x 2.0.0 | 0 (XSD only) | — | — |
-| smalot/pdfparser 2.13.1 (floor) | — | — | 104 |
+| smalot/pdfparser 2.14.0 (floor) | — | — | 104 |
 | ext-dom (XSD floor) | 0 (XSD only) | — | — |
 
 "—": the operation does not exist in the library (nothing is written to
@@ -156,9 +161,16 @@ Deviations from the reference in detail:
   attachment (the four `FX/XRECHNUNG_*.pdf`); tiime/factur-x only looks for
   `factur-x.xml` (`tiime/factur-x/src/Reader.php:44`, 34 failures); atgp
   with its default options also validates the XSD and rejects 10 more XML
-  files. invoicesuite (prinsfrank/pdfparser) fails on 16 PDFs: unreadable
-  `gzuncompress` streams, root not found, and embedded XRechnung whose
-  content no format provider recognizes. pat-o-dev reads only one: 62
+  files. invoicesuite (prinsfrank/pdfparser) fails on 12 PDFs: unreadable
+  `gzuncompress` streams (5), root not found (3), and embedded XRechnung
+  (3) or Factur-X 1.0 (1) whose content no format provider recognizes. It
+  failed on 16 with 0.0.44 and prinsfrank/pdfparser 4.4.0: the four PDFs
+  it now reads have a `%` in a binary string of the trailer's `/ID` array,
+  which 4.4.0 took for the start of a comment; 4.7.0 reads the content of
+  an array up to the next bracket in one step
+  (`prinsfrank/pdfparser/src/Document/Dictionary/DictionaryParser.php:145-152`).
+  The three left with root not found have a `[` in such a string.
+  pat-o-dev reads only one: 62
   unresolved /Names or /AF references, 38 indirect `/Length`, 3 Filespecs
   without /EF (the library advertises classic xref only).
 
@@ -192,9 +204,9 @@ XRechnung CII).
   downloads veraPDF (`src/ZugferdPdfValidator.php:158`) and launches Java
   (`:636`). Not measured.
 
-### horstoeko/invoicesuite 0.0.44
+### horstoeko/invoicesuite 0.1.3
 
-MIT, latest release 2026-11-20, 21,563 in total, 15,658 last month.
+MIT, latest release 2026-12-06, 21,563 in total, 15,658 last month.
 Successor to horstoeko/zugferd by the same author: one DTO for many formats
 (ZUGFeRD/Factur-X, XRechnung CII and UBL, Peppol, FatturaPA…). Separate
 Composer environment (declared conflict with horstoeko/zugferd).
@@ -203,9 +215,9 @@ Composer environment (declared conflict with horstoeko/zugferd).
   provider, JMS); writing `copyToBuilder()->getContent()`.
 - PDF: `InvoiceSuitePdfDocumentReader::createFromContent`
   (`horstoeko/invoicesuite/src/InvoiceSuitePdfDocumentReader.php:108`)
-  reads the PDF with prinsfrank/pdfparser 4.4.0 and **also deserializes the
+  reads the PDF with prinsfrank/pdfparser 4.7.0 and **also deserializes the
   XML it finds** (included in `Extract_*`); badly compressed streams fail in
-  `prinsfrank/pdfparser/src/Document/Filter/Decode/FlateDecode.php:136`.
+  `prinsfrank/pdfparser/src/Document/Filter/Decode/FlateDecode.php:137`.
   Embedding `InvoiceSuitePdfDocumentBuilder` (FPDI/TCPDF).
 - Offline validation: `InvoiceSuiteXsdDocumentValidator`
   (`src/validators/InvoiceSuiteXsdDocumentValidator.php:200` XSD selection,
@@ -215,15 +227,20 @@ Composer environment (declared conflict with horstoeko/zugferd).
   launches Java; `InvoiceSuiteDocuflairDocumentValidator` sends the invoice
   to `https://invoice.docuflair.com` (`:39`, curl at lines 132 and 181).
 
-### atgp/factur-x 3.5.0
+### atgp/factur-x 3.5.1
 
-MIT, latest release 2026-08-18, 1,122,993 in total, 61,110 last month.
+MIT, latest release 2026-11-24, 1,122,993 in total, 61,110 last month.
 Model-less Factur-X tool: extraction, embedding, XSD.
 
-- `Reader::extractXML` (`atgp/factur-x/src/Reader.php:40`,
+- `Reader::extractXML` (`atgp/factur-x/src/Reader.php:42`,
   smalot/pdfparser), called with `validateXsd: false` (by default extraction
   also validates the XSD); `Writer::generate` (`src/Writer.php:86`) with
   FPDI, PDF/A-3 XMP, XSD included by default.
+- Since 3.5.1, when smalot/pdfparser finds no invoice Filespec in a PDF
+  that has an object stream, the reader parses it a second time with
+  `ObjectStreamAwareParser` (`src/Reader.php:47-49`,
+  `src/Smalot/ObjectStreamAwareParser.php:31`), which places the objects
+  of the stream at /First plus their offset.
 - `XsdValidator` (`src/XsdValidator.php:21-28`): Factur-X **1.09.2** XSDs
   for the five profiles, nothing else; XRechnung is not a recognized
   profile.
@@ -286,9 +303,9 @@ MIT, latest release 2026-09-11, 12,121 in total, 1,708 last month.
 - `Generator::generate` validates the XML against the XSD before embedding
   (`src/Generator.php:88`), then PDF/A-3b via FPDI/tFPDF (`:94`).
 
-### daniel-jorg-schuppelius/php-erechnung-toolkit 0.23.1 (+ php-pdf-toolkit 0.33.0)
+### daniel-jorg-schuppelius/php-erechnung-toolkit 0.24.1 (+ php-pdf-toolkit 0.34.0)
 
-AGPL-3.0-or-later (both packages), latest release 2026-11-14,
+AGPL-3.0-or-later (both packages), latest release 2026-12-05,
 7,295 in total, 1,468 last month (php-pdf-toolkit: 7,671 and 1,555).
 German toolkit: XRechnung/ZUGFeRD, UBL and CII, Order-X, GAEB, Peppol.
 
@@ -300,7 +317,7 @@ German toolkit: XRechnung/ZUGFeRD, UBL and CII, Order-X, GAEB, Peppol.
   (`daniel-jorg-schuppelius/php-pdf-toolkit/src/Readers/ZugferdReader.php:73`,
   `:103`) launches `pdfdetach` (or pdftk). Path-based API.
 - Offline validation: `CiiSchemaValidator`
-  (`src/Validators/CiiSchemaValidator.php:63`, CII D16B XSD) then
+  (`src/Validators/CiiSchemaValidator.php:64`, CII D16B XSD) then
   `DocumentRulesValidator` (`src/Validators/DocumentRulesValidator.php:36`):
   BR-29, BR-30, BR-52, BR-CL-24, BR-CO-19, BR-CO-20, BR-DE-22 and the
   toolkit's own TK-* checks. The EN 16931 / XRechnung schematron goes
@@ -346,15 +363,15 @@ GPL-2.0-or-later, latest release 2026-10-26, 377 in total, 373 last month.
 - Validation only. The slowest of the full validators (66 to 107 ms per
   bench invoice).
 
-### intragile/php-einvoicing 1.0.2
+### intragile/php-einvoicing 1.3.0
 
 MIT (rules: rules-en16931 EUPL-1.2, rules-xrechnung and rules-facturx
-Apache-2.0), latest release 2026-11-17, 69 in total, 69 last month
+Apache-2.0), latest release 2026-11-24, 69 in total, 69 last month
 (package published in November 2026).
 
 - EN 16931 model, CII and UBL readers and writers: `CiiReader::read`
-  (`intragile/php-einvoicing/src/Syntax/Cii/CiiReader.php:58`),
-  `CiiWriter::write` (`src/Syntax/Cii/CiiWriter.php:74`).
+  (`intragile/php-einvoicing/src/Syntax/Cii/CiiReader.php:66`),
+  `CiiWriter::write` (`src/Syntax/Cii/CiiWriter.php:93`).
 - PDF written without FPDI: `FacturXPdfReader::read`
   (`src/Syntax/FacturX/FacturXPdfReader.php:60`); `FacturXPdfWriter::embed`
   (`src/Syntax/FacturX/FacturXPdfWriter.php:68`) by incremental update,
@@ -372,6 +389,16 @@ Apache-2.0), latest release 2026-11-17, 69 in total, 69 last month
   `raw.githubusercontent.com/OpenPEPPOL/peppol-bis-invoice-3/3.0.22`
   (`src/Validation/Peppol/PeppolSources.php:18`): not installed, not
   measured.
+- Since 1.3.0, `FranceValidator` (`src/Validation/France/FranceValidator.php:50`)
+  runs the FNFE-MPE France_RFE 1.4.0.04 rules (BR-FR Flux 2,
+  EXTENDED-CTC-FR), which `vendor/bin/einvoicing-rules install france`
+  downloads from `raw.githubusercontent.com/fnfempe/France_RFE` at a pinned
+  commit (`src/Validation/France/FranceSources.php:25`) and compiles to
+  PHP: not installed, not measured. 1.3.0 also adds Polish FA(3) with a
+  KSeF client and Spanish Verifactu records with an AEAT client
+  (`src/Poland`, `src/Spain`, `src/Transport/Ksef`, `src/Transport/Aeat`),
+  outside the protocol; ext-openssl, required since 1.3.0, serves these
+  two clients, and phpseclib/phpseclib, also required, the KSeF client.
 
 ### dealerweb/einvoice 1.2.3
 
@@ -465,9 +492,9 @@ No license declared (empty field on Packagist), latest release 2025-12-23,
   pages re-imported via FPDI; mPDF writes its cache to
   `vendor/mpdf/mpdf/tmp` (no `tempDir` option).
 
-### smalot/pdfparser 2.13.1 (extraction floor)
+### smalot/pdfparser 2.14.0 (extraction floor)
 
-LGPL-3.0, latest release 2026-10-13, 60,612,162 in total, 6,173,943 last
+LGPL-3.0, latest release 2026-11-27, 60,612,162 in total, 6,173,943 last
 month. General-purpose PDF parser, used by horstoeko/zugferd, atgp and
 tiime for extraction. Floor written here (`adapters/smalot-pdfparser.php`):
 `Parser::parseContent`, then the first /Filespec named `factur-x.xml`,
@@ -547,8 +574,9 @@ Things to know when reading the numbers:
 - atgp and tiime `EmbedClassic_Small` keep their default options (XSD
   validation of the XML included).
 - mahdiabderraouf and php-erechnung-toolkit `Extract_*` launch `pdfdetach`
-  (two processes per call, about 25 to 40 ms): their time is mostly process
-  launch time. Their APIs take a path: the harness passes the sample's
+  (two processes per call, about 25 to 40 ms; 21 to 24 ms in the run of
+  2026-12-06, with poppler 26.12.0): their time is mostly process launch
+  time. Their APIs take a path: the harness passes the sample's
   path, and for the `Embed` read-back a temporary file in `FX_TMP`.
 - vampire-php `ParseValidate_*`: 66 to 107 ms per invoice (XPath 2.0
   interpreter in PHP), versus 8 to 16 ms for intragile and dealerweb, which
@@ -588,23 +616,23 @@ Things to know when reading the numbers:
 | Library | Version | License | Latest version | Downloads | CII parsing | CII writing | UBL | PDF extraction | PDF embedding | XSD | EN 16931 (CII) | Factur-X profiles (MINIMUM, BASIC WL, EXTENDED) | BR-FR | BR-DE (XRechnung) | Peppol BIS 3 | PDF/A-3 container check | External dependencies |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | horstoeko/zugferd | 1.0.135 | MIT | 2026-11-08 | 10,006,092; 1,252,800/month | yes | yes | no (separate zugferdublbridge bridge) | yes (104/104) | yes (FPDI, PDF/A-3B XMP; no xref streams) | yes (Factur-X, 5 profiles; XRechnung on EN16931) | not offline (KoSIT via Java) | XSD for the 5 profiles; schematron shipped, never executed | no | KoSIT via Java only | no | veraPDF via Java only | smalot/pdfparser, setasign/fpdi, jms/serializer, symfony/validator; Java for KoSIT and veraPDF (downloaded) |
-| horstoeko/invoicesuite | 0.0.44 | MIT | 2026-11-20 | 21,563; 15,658/month | yes | yes | yes (XRechnung UBL, Peppol, other formats) | partial (88/104) | yes (FPDI/TCPDF; no xref streams) | yes (XSD of the detected format) | not offline (KoSIT via Java, remote Docuflair) | XSD | no | KoSIT via Java only | no | no | prinsfrank/pdfparser, setasign/fpdi, mpdf, jms/serializer; separate Composer environment |
-| atgp/factur-x | 3.5.0 | MIT | 2026-08-18 | 1,122,993; 61,110/month | no | no | no | yes (100/104; not `xrechnung.xml`) | yes (FPDI, PDF/A-3 XMP; no xref streams) | yes (Factur-X 1.09.2, 5 profiles) | no | XSD for the 5 profiles (XRechnung rejected) | no | no | no | no | smalot/pdfparser, setasign/fpdi |
+| horstoeko/invoicesuite | 0.1.3 | MIT | 2026-12-06 | 21,563; 15,658/month | yes | yes | yes (XRechnung UBL, Peppol, other formats) | partial (92/104) | yes (FPDI/TCPDF; no xref streams) | yes (XSD of the detected format) | not offline (KoSIT via Java, remote Docuflair) | XSD | no | KoSIT via Java only | no | no | prinsfrank/pdfparser, setasign/fpdi, mpdf, jms/serializer; separate Composer environment |
+| atgp/factur-x | 3.5.1 | MIT | 2026-11-24 | 1,122,993; 61,110/month | no | no | no | yes (100/104; not `xrechnung.xml`) | yes (FPDI, PDF/A-3 XMP; no xref streams) | yes (Factur-X 1.09.2, 5 profiles) | no | XSD for the 5 profiles (XRechnung rejected) | no | no | no | no | smalot/pdfparser, setasign/fpdi |
 | tiime/factur-x | 0.3.2 | MIT | 2026-10-07 | 280,508; 4,784/month | no | no | no | partial (70/104: `factur-x.xml` only) | yes (FPDI; no xref streams) | yes (Factur-X 1.07.3) | no (schematron shipped, never called) | XSD for the 5 profiles (XRechnung rejected) | no | no | no | no | smalot/pdfparser, setasign/fpdi, tiime/en-16931 |
 | tiime/cross-industry-invoice | 0.3.11.1 | MIT | 2025-10-27 | 269,684; 808/month | yes (23/26) | yes | no | no | no | no (test XSDs only) | no | MINIMUM, BASIC WL, BASIC, EN 16931 models; no EXTENDED | "Flux1" model, no rules | no | no | no | tiime/en-16931, twig |
 | easybill/zugferd-php | 6.0.0 | MIT | 2026-03-30 | 407,329; 22,919/month | yes | yes | no | no | no | yes (Factur-X 1.08.0, schema chosen by the caller) | no | XSD for the 5 profiles; ZUGFeRD 1 | no | no | no | no | jms/serializer |
 | easybill/e-invoicing | 0.4.0 | MIT | 2026-09-07 | 198,338; 9,426/month | yes (24/26) | yes | yes (parsing, writing) | no | no | no | no | no | no | no | no | no | jms/serializer |
 | mahdiabderraouf/facturx-php | 2.4.0 | MIT | 2026-09-11 | 12,121; 1,708/month | no | partial (MINIMUM, BASIC WL, BASIC) | no | yes (100/104, via `pdfdetach`) | yes (PDF/A-3b via FPDI/tFPDF, XSD checked first; no xref streams) | yes (Factur-X 1.09.2) | no | XSD for the 5 profiles (XRechnung rejected) | no | no | no | no | setasign/fpdi, fpdf; `pdfdetach` (poppler); declares `php <8.6` |
-| daniel-jorg-schuppelius/php-erechnung-toolkit | 0.23.1 (+ php-pdf-toolkit 0.33.0) | AGPL-3.0-or-later | 2026-11-14 | 7,295; 1,468/month | yes | yes | yes (parser, generator, UBL XSD) | yes (104/104, via `pdfdetach`) | no (draws its own PDF) | yes (CII D16B, UBL) | partial offline (BR-29, BR-30, BR-52, BR-CL-24, BR-CO-19/20); schematron via KoSIT (Java) | MINIMUM to EXTENDED profiles in the model, no rules of their own | no | BR-DE-22 offline; the rest via KoSIT (Java) | no (SMP client and Peppol transport, network) | no | php-pdf-toolkit (AGPL: dompdf, tcpdf, fpdi), `pdfdetach`; Java for KoSIT; declares `php <8.6` |
+| daniel-jorg-schuppelius/php-erechnung-toolkit | 0.24.1 (+ php-pdf-toolkit 0.34.0) | AGPL-3.0-or-later | 2026-12-05 | 7,295; 1,468/month | yes | yes | yes (parser, generator, UBL XSD) | yes (104/104, via `pdfdetach`) | no (draws its own PDF) | yes (CII D16B, UBL) | partial offline (BR-29, BR-30, BR-52, BR-CL-24, BR-CO-19/20); schematron via KoSIT (Java) | MINIMUM to EXTENDED profiles in the model, no rules of their own | no | BR-DE-22 offline; the rest via KoSIT (Java) | no (SMP client and Peppol transport, network) | no | php-pdf-toolkit (AGPL: dompdf, tcpdf, fpdi), `pdfdetach`; Java for KoSIT; declares `php <8.6` |
 | john-wink/en16931-php | 0.4.1 | MIT | 2026-10-16 | 1,292; 579/month | yes | no | yes (parsing, validation) | no | no | yes (CII D16B, UBL 2.1) | yes, rewritten in PHP (274 business rules, 1276 syntax rules); BR-CL-25 as a warning, CII-SR-465 missing | no | no | yes (XRechnung CIUS in PHP) | no | no | none (bcmath) |
 | invoicepress/vampire-php | 1.3.0 | GPL-2.0-or-later | 2026-10-26 | 377; 373/month | — | — | yes (CEN, XRechnung, Peppol, CIUS-RO, CIUS-HR… validation) | — | — | yes (the scenario's XSD) | yes (CEN 1.3.17 schematron precompiled, XPath 2.0 in PHP) | Factur-X 1.09.2 schematron for the 5 profiles | no | yes (XRechnung 3.0.2, KoSIT levels) | yes (PEPPOL-EN16931 3.0.21, UBL only) | no | none (bcmath); 120 MB of rules |
-| intragile/php-einvoicing | 1.0.2 | MIT; rules EUPL-1.2 and Apache-2.0 | 2026-11-17 | 69; 69/month | yes | yes | yes (parsing, writing, CEN UBL schematron) | yes (104/104) | partial (incremental update without PDF/A; refuses a PDF that already declares an invoice) | yes (CII D16B) | yes (CEN 1.3.16 and 1.3.17 schematrons precompiled to PHP; 1.3.16 via the KoSIT scenarios) | Factur-X 1.09.2 schematron for the 5 profiles | no | yes (XRechnung 2.6.0, KoSIT levels 2026-08-31) | not installed (OpenPEPPOL 3.0.22 rules downloaded from GitHub) | no | brick/math, intragile/einvoicing-rules-* |
+| intragile/php-einvoicing | 1.3.0 | MIT; rules EUPL-1.2 and Apache-2.0 | 2026-11-24 | 69; 69/month | yes | yes | yes (parsing, writing, CEN UBL schematron) | yes (104/104) | partial (incremental update without PDF/A; refuses a PDF that already declares an invoice) | yes (CII D16B) | yes (CEN 1.3.16 and 1.3.17 schematrons precompiled to PHP; 1.3.16 via the KoSIT scenarios) | Factur-X 1.09.2 schematron for the 5 profiles | not installed (FNFE-MPE France_RFE 1.4.0.04 rules downloaded from GitHub) | yes (XRechnung 2.6.0, KoSIT levels 2026-08-31) | not installed (OpenPEPPOL 3.0.22 rules downloaded from GitHub) | no | brick/math, phpseclib/phpseclib, intragile/einvoicing-rules-* |
 | dealerweb/einvoice | 1.2.3 | MIT | 2026-10-30 | 200; 148/month | yes | yes (all profiles) | yes (parsing, writing, validation) | yes (104/104) | yes (own PDF layer, document rewritten; classic xref and xref streams) | yes (CII D16B, UBL) | yes (CEN 1.3.16 XSLTs compiled to PHP, KoSIT scenarios) | FeRD 1.09.2 schematron for the 5 profiles | yes (FNFE-MPE XP Z12-012 1.4.0), `frenchRules` option, off here | yes (XRechnung 3.0.2, KoSIT levels) | yes (BIS 3.0.21 rules rewritten, UBL and CII) | no | dompdf |
 | quittio/core | 1.1.0 (+ country-de 1.1.0) | MIT | 2026-11-17 | 361; 319/month (country-de 320; 301/month) | yes | yes | yes (parsing, writing) | yes (104/104) | yes (mPDF + FPDI; no xref streams) | yes (CII D16B) | partial (68 BR rules in PHP, no offline schematron; CII-SR-465 not seen) | MINIMUM to EXTENDED profiles | no | partial (23 BR-DE in PHP; schematron via KoSIT, Java) | partial (PeppolBis3 profile, a few rules in PHP) | veraPDF (Docker or binary) only | mpdf, setasign/fpdi, brick/money, nesbot/carbon, league/commonmark; Java for KoSIT |
 | pnscripts/pn-invoice | 0.2.1 | MIT | 2026-10-16 | 187; 184/month | no | yes | yes (writing, UBL 2.1 XSD) | no | no | yes (CII D16B, UBL 2.1) | partial (104 BR rules in PHP; no BR-CL, no BR-DEC, no syntax rules) | no | no | no | no | no | none (bcmath); Saxon on Java for the optional schematron layer |
 | pat-o-dev/factur-x | 0.8.0 | MIT | 2026-07-31 | 84; 1/month | no | yes (EN 16931) | no | partial (1/104: classic xref only) | partial (incremental update; refuses /AF, /Names and xref streams) | no | partial (structure, BR-CO-15, BR-CO-25, BR-CO-5-6) | EN 16931 only | partial (BR-FR-MAP-12/14, not counted) | no | no | no | none |
 | stann/factur-x | 2.0.0 | none declared | 2025-12-23 | 6,078; 564/month | no | partial (header only) | no | no | yes (mPDF + FPDI, PDF/A-3B; no xref streams) | yes (Factur-X 1.0.06, 5 profiles) | no | XSD for the 5 profiles | no | no | no | no | mpdf (cache in `vendor/`) |
-| smalot/pdfparser (floor) | 2.13.1 | LGPL-3.0 | 2026-10-13 | 60,612,162; 6,173,943/month | — | — | — | yes (104/104) | no | — | — | — | — | — | — | no | symfony/polyfill-mbstring |
+| smalot/pdfparser (floor) | 2.14.0 | LGPL-3.0 | 2026-11-27 | 60,612,162; 6,173,943/month | — | — | — | yes (104/104) | no | — | — | — | — | — | — | no | symfony/polyfill-mbstring |
 | ext-dom (floor) | PHP 8.6.0, libxml2 2.9.13 | PHP-3.01 | — | — | no | no | no | no | no | yes (atgp's Factur-X 1.09.2 XSD) | no | XSD for the 5 profiles | no | no | no | no | none |
 
 Downloads: Packagist API (`downloads.total` and `downloads.monthly`, last

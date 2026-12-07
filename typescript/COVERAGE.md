@@ -1,6 +1,6 @@
 # Coverage: TypeScript / JavaScript libraries
 
-Bench run according to `../PROTOCOL.md` on 2026-11-17 with Node v22.15.0. Versions are frozen in `package.json` and `package-lock.json`. Weekly downloads come from `api.npmjs.org/downloads/point/last-week`, week of 2026-11-09 to 2026-11-15. Licenses and latest versions come from `npm view`.
+Bench run according to `../PROTOCOL.md` on 2026-11-17 with Node v22.15.0. The notes on @ekwo-ai/factur-x, @fin.cx/einvoice and @stackforge-eu/factur-x describe the versions measured on 2026-12-06 (`../results/2026-12-06/`), with the same Node. Versions are frozen in `package.json` and `package-lock.json`. Weekly downloads come from `api.npmjs.org/downloads/point/last-week`, week of 2026-11-09 to 2026-11-15. Licenses and latest versions come from `npm view`.
 
 Every claim about a rule, an artifact, the network or Java was checked in the installed code. The paths cited are relative to `node_modules/` and match the frozen versions.
 
@@ -18,19 +18,19 @@ The survey (`survey_typescript.jsonl`) counts:
 
 | Library | Extract ×4 | Parse ×3 | ParseValidate ×3 | Write Small / Lines | Embed ×2 | CheckPDF ×2 | validate | parse | extract |
 |---|---|---|---|---|---|---|---|---|---|
-| @stackforge-eu/factur-x 1.4.7 | ok | — | ok (XSD only) | ok (hand-built) / — | ok | — | 0/26 | — | 104/104 |
+| @stackforge-eu/factur-x 1.5.0 | ok | — | ok (XSD only) | ok (hand-built) / — | ok | — | 0/26 | — | 104/104 |
 | @e-invoice-eu/core 3.4.4 | — | — | — | ok (hand-built) / — | — | — | — | — | — |
 | node-zugferd 0.1.1-beta.1 | — | — | — | ok (hand-built) / — | — | — | — | — | — |
 | @stafyniaksacha/facturx 0.6.1 | ok | ok | ok | ok / ok | **fail** | — | 12/26 | 26/26 | 100/104 |
 | factur-x-kit 0.3.2 | — | ok / **fail** ×2 | ok / **fail** ×2 | ok / **fail** | — | — | 18/26 | 13/26 | — |
 | @lucaapp/zugferd-ts 0.1.0 | ok | ok ×2 / **fail** (Large) | ok | ok / ok | ok | — | 8/26 | 19/26 | 104/104 |
 | @attestwire/en16931 0.14.1 | ok | ok | ok | ok / ok | — | ok | 2/26 | 26/26 | 104/104 |
-| @ekwo-ai/factur-x 0.27.0 | ok | ok | ok (8 rules) | ok (hand-built) / — | ok | — | 3/26 | 26/26 | 104/104 |
+| @ekwo-ai/factur-x 0.33.0 | ok | ok | ok (8 rules) | ok (hand-built) / — | ok | — | 3/26 | 26/26 | 104/104 |
 | @conformo/toolkit 0.2.4 | ok | ok | ok | ok / ok | ok | ok | **6/26** | 26/26 | 104/104 |
 | @kontor-mcp/core 1.0.4 | ok | ok | ok | — | — | — | 2/26 | 26/26 | 104/104 |
 | @sweberdev/summand 2.0.1 | ok | — | ok | — | — | ok | **6/26** | — | 104/104 |
 | en16931 0.1.0 | — | — | ok | — | — | — | **6/26** | — | — |
-| @fin.cx/einvoice 11.3.1 | ok | ok | ok | ok / ok | ok (no XMP) | — | 0/26 | 26/26 | 104/104 |
+| @fin.cx/einvoice 11.3.2 | ok | ok | ok | ok / ok | ok (no XMP) | — | 0/26 | 26/26 | 104/104 |
 
 Three libraries match the reference of 6 flagged files exactly: conformo, summand and en16931 (BR-CL-25 twice, CII-SR-465 on the four XRECHNUNG files). en16931 also flags CII-SR-475 and CII-SR-476 on two of those files: it does not read severities.
 
@@ -54,20 +54,18 @@ Three libraries match the reference of 6 flagged files exactly: conformo, summan
   - The four outputs were run through summand: 0 errors against the XSD and the CEN schematron.
 - **Reading back `Embed`.** The PDF produced is read back with the library's own extractor. Every library that embeds has one.
 - **SaxonJS.** conformo, kontor and stafyniaksacha run schematrons compiled to SEF with `saxon-js` 2.7, under a proprietary Saxonica license: free of charge, but not open source. It is the only dependency of this kind.
-- **Install scripts.** `npm ci --ignore-scripts`, also enforced by `.npmrc` (which also sets `legacy-peer-deps`, the setting the lockfile was built with). No measured package needs an install script. Two are blocked:
-  - the `postinstall` of @fin.cx/einvoice, which downloads schematrons from GitHub `master` branches (see its library note);
-  - that of `xsd-schema-validator`, an optional dependency of node-zugferd, which compiles a Java class with `javac`.
+- **Install scripts.** `npm ci --ignore-scripts`, also enforced by `.npmrc` (which also sets `legacy-peer-deps`, the setting the lockfile was built with). No measured package needs an install script. One is blocked: that of `xsd-schema-validator`, an optional dependency of node-zugferd, which compiles a Java class with `javac`. @fin.cx/einvoice had a `postinstall` that downloaded schematrons from GitHub `master` branches until 11.3.1; 11.3.2 no longer has one (see its library note).
 
 ## Library notes: measured libraries
 
-### @stackforge-eu/factur-x 1.4.7 (EUPL-1.2, 94,466/week)
+### @stackforge-eu/factur-x 1.5.0 (EUPL-1.2, 94,466/week)
 
 Generates Factur-X / ZUGFeRD / XRechnung XML from its own input structure (`FacturXInvoiceInput`, `buildXml`). It also embeds into PDF/A-3 and extracts the XML, with `pdf-lib`. It has no CII reader.
 
-- **Validation.** `validateXsd(xml, Profile.EN16931)`: XSD only, run by `libxml2-wasm`. The schema is re-read and recompiled on every call (`@stackforge-eu/factur-x/dist/index.js:1139`). The XSDs are those of Factur-X 1.09 / ZUGFeRD 2.5 for the five profiles (`@stackforge-eu/factur-x/schema/README.md`).
+- **Validation.** `validateXsd(xml, Profile.EN16931)`: XSD only, run by `libxml2-wasm`. The schema is re-read and recompiled on every call (`@stackforge-eu/factur-x/dist/index.js:1192`). The XSDs are those of Factur-X 1.09 / ZUGFeRD 2.5 for the five profiles (`@stackforge-eu/factur-x/schema/README.md`).
   - No schematron.
   - `validateInput` checks the input, not an XML document.
-- **Embedding.** `embedFacturX({ pdf, xml, profile })` adds the attachment, the AFRelationship and the PDF/A-3b XMP. It adds an OutputIntent only if an ICC profile is supplied (`rgbIccProfile`); otherwise it warns that the PDF will not be PDF/A-3 compliant (`@stackforge-eu/factur-x/dist/index.js:1473`). The bench keeps the default options.
+- **Embedding.** `embedFacturX({ pdf, xml, profile })` adds the attachment, the AFRelationship and the PDF/A-3b XMP. It adds an OutputIntent only if an ICC profile is supplied (`rgbIccProfile`); otherwise it warns that the PDF will not be PDF/A-3 compliant (`@stackforge-eu/factur-x/dist/index.js:1528`). The bench keeps the default options.
 - **Network and Java.** No network calls, no Java.
 
 ### @e-invoice-eu/core 3.4.4 (WTFPL, 63,013/week)
@@ -145,7 +143,7 @@ No dependencies: in-house XML parser, PDF reader and DEFLATE decoder. It parses 
 - **Hybrid PDF.** `validate(pdf)` adds six families of `AW-PDF-*` findings on the container: attachment, /AF, AFRelationship, MIME type, XMP, XMP profile / BT-24 (`dist/facturx-findings.js`). These are warnings, which do not count as errors.
 - **Measurement.** Validation is fast (0.4 ms on Small). In the survey, 2/26 (BR-CL-25): it does not flag CII-SR-465, a CEN warning.
 
-### @ekwo-ai/factur-x 0.27.0 (MIT, 521/week)
+### @ekwo-ai/factur-x 0.33.0 (MIT, 521/week)
 
 CII generation from a plain object, for five profiles. It has a CII reader (`readCii`), plus embedding and extraction with `pdf-lib` (entry point `/pdf`).
 
@@ -213,14 +211,14 @@ Runs the CEF schematrons unmodified, on `fontoxpath` with exact decimals and `sl
 - **Artifacts.** Copied from commit `b6c9e06` of the `validation-1.3.16` branch (`en16931/cef/VENDORED.md`). The XSDs and `codelist/` were removed, since the preprocessed schematron includes the lists.
 - **Measurement.** The result (`fired`) carries no severity, so CII-SR-475/476 (CEN warnings) count. Compilation (`new SchematronRunner(loadCiiSchematron())`, about 170 ms) happens on the first call and lands in `first_call_ns`.
 
-### @fin.cx/einvoice 11.3.1 (MIT, 323/week)
+### @fin.cx/einvoice 11.3.2 (MIT, 323/week)
 
 CII and UBL parsing and writing (Factur-X, ZUGFeRD, XRechnung, UBL…), with `@xmldom/xmldom`, `xpath` and `pdf-lib`.
 
 - **Validation.** `EInvoice.validate(BUSINESS, { featureFlags })` runs only TypeScript validators (`@fin.cx/einvoice/dist_ts/einvoice.js:456`). Identifiers found in `dist_ts/`: 65 BR-nn, 23 BR-CO, 26 BR-CL, 84 VAT rules, 12 BR-DE, 2 PEPPOL.
   - In the survey, 0/26.
   - No XSD.
-- **Schematron layer and network.** `IntegratedValidator` is separate from `validate()` and depends on files that the `postinstall` (`dist_ts_install/index.js`) downloads from GitHub `master` branches, with no pinned version (`dist_ts/formats/validation/schematron.downloader.js`). This postinstall is not run and this layer is not measured.
+- **Schematron layer and network.** `IntegratedValidator` is separate from `validate()` and depends on files downloaded from GitHub `master` branches, with no pinned version (`dist_ts/formats/validation/schematron.downloader.js`). Until 11.3.1 the `postinstall` (`dist_ts_install/index.js`) downloaded them. 11.3.2 has no `postinstall` and leaves the download to the `download-schematron` script, run on request (`dist_ts_install/download-schematron.js`). That script is not run and this layer is not measured.
 - **Embedding.** `PDFEmbedder.embedXml` only does a `pdf-lib` `attach` (AFRelationship Alternative), with no XMP or PDF/A metadata (`dist_ts/formats/pdf/pdf.embedder.js:25`).
 - **Writing.** On XRECHNUNG_Elektron, `exportXml('facturx')` drops the base64 attachment: the output is 6.5 KB for 1.3 MB of input.
 
@@ -279,19 +277,19 @@ Legend for the "rules" columns:
 
 | Library | Version | License | Latest release | Downloads | CII parsing | CII writing | UBL | PDF extraction | PDF embedding | XSD | EN 16931 (CII) | Factur-X profiles (MINIMUM, BASIC WL, EXTENDED) | BR-FR | BR-DE (XRechnung) | Peppol BIS 3 | PDF/A-3 container check | External dependencies |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| @stackforge-eu/factur-x | 1.4.7 | EUPL-1.2 | 1.4.7 (2026-11-19) | 94,466 | no | yes (own input structure) | no | yes | yes (PDF/A-3b XMP) | yes, Factur-X 1.09, 5 profiles (libxml2-wasm) | no | XSD only | no | no | no | no | libxml2-wasm (WASM) |
+| @stackforge-eu/factur-x | 1.5.0 | EUPL-1.2 | 1.5.0 (2026-11-30) | 94,466 | no | yes (own input structure) | no | yes | yes (PDF/A-3b XMP) | yes, Factur-X 1.09, 5 profiles (libxml2-wasm) | no | XSD only | no | no | no | no | libxml2-wasm (WASM) |
 | @e-invoice-eu/core | 3.4.4 | WTFPL | 3.4.4 (2026-11-16) | 63,013 | no | yes (UBL-style JSON) | writing | no | partial (generated XML only) | no | no | generation only | no | generation only | no | no | LibreOffice if no PDF is supplied |
 | node-zugferd | 0.1.1-beta.1 | MIT | 0.1.1-beta.1 (`latest`); 1.0.0-beta.1 (`beta`, 2026-11-16) | 62,514 | no | yes (per-profile input) | no | no | partial (generated XML only) | Factur-X 1.07.3, via Java | no | generation for 5 profiles + XSD (Java) | no | no | no | no | Java for validation (optional) |
 | @stafyniaksacha/facturx | 0.6.1 | MIT | 0.6.1 (2026-08-28) | 7,339 | yes | yes | no | yes (except `xrechnung.xml`) | fails if the host has an /ID | yes, Factur-X 1.09, 5 profiles | official Factur-X 1.09 schematron (CEN rules), SEF/SaxonJS, no severities | yes (XSD + schematron per profile) | no | no | no (R008 only) | no | SaxonJS (Saxonica license), libxml2-wasm |
 | factur-x-kit | 0.3.2 | MIT | 0.3.2 (2026-07-31) | 5,067 | partial (13/26) | yes | no | partial (inside `fromPDF`) | partial (rewrites the XML) | no | partial, rewritten (131 BR ids cited, zod) | MINIMUM, BASIC WL; EXTENDED falls back to EN16931 | no | no | no | no | none |
 | @lucaapp/zugferd-ts | 0.1.0 | Apache-2.0 | 0.1.0 (2026-06-13) | 4,395 | partial (19/26) | yes | yes (parsing, writing, XSD) | yes | yes (PDF/A-3b) | yes, Factur-X 1.08 + UBL 2.1 (xmllint-wasm) | yes, CEN 1.3.16, 806 asserts (node-schematron, severities ignored) | XSD per profile | no | no (writes XRechnung without KoSIT rules) | no | partial (21 rules, container only) | xmllint-wasm (WASM) |
 | @attestwire/en16931 | 0.14.1 | MIT | 0.14.1 (2026-10-04) | 2,538 | yes | yes | yes (parsing) | yes (in-house reader) | no | no | rewritten (≈ 217 EN 16931 ids; README: 294 rules in total) | partial (AW-PROFILE-*) | no (SIREN/SIRET only) | rewritten (24 BR-DE) | UBL only, rewritten (27 R) | partial (6 AW-PDF-* families, warnings) | none |
-| @ekwo-ai/factur-x | 0.27.0 | MIT | 0.27.0 (2026-11-19) | 521 | yes (`readCii`) | yes (own model) | no | yes | yes (XMP) | no | partial (8 BR-CO) | generation for 5 profiles | no | no | no | no | none |
+| @ekwo-ai/factur-x | 0.33.0 | MIT | 0.33.0 (2026-12-05) | 521 | yes (`readCii`) | yes (own model) | no | yes | yes (XMP) | no | partial (8 BR-CO) | generation for 5 profiles | no | no | no | no | none |
 | @conformo/toolkit (+ validate, parse, pdf) | 0.2.4 | Apache-2.0 | 0.2.4 (2026-11-12) | 497 (validate 528) | yes | yes | yes | yes | yes (PDF/A-3, ICC) | yes, CII D16B, Factur-X MINIMUM/BASIC WL/EXTENDED, UBL 2.1 (xmllint-wasm) | yes, CEN 1.3.17, SEF/SaxonJS | XSD only (no schematron, by design) | yes, FNFE-MPE factur-x 6.8, Flux 2 (if `country: "FR"`) | yes, KoSIT 3.0.2 (2026-08-31) | UBL only (3.0.22) | partial (XMP / file name notices) | SaxonJS (Saxonica license), xmllint-wasm, pdfjs-dist |
 | @kontor-mcp/core | 1.0.4 | Apache-2.0 | 1.0.4 (2026-08-26) | 337 (rules 554) | yes | partial (`convertInvoice`) | yes | yes | no (draws its own PDF) | yes, CII D16B + UBL 2.1 (xmllint-wasm) | yes, CEN 1.3.16, SEF/SaxonJS | no | no | yes, XRechnung 3.0.2 (schematron 2.5.0) | no | no | SaxonJS (Saxonica license), xmllint-wasm |
 | @sweberdev/summand | 2.0.1 | MIT | 2.0.1 (2026-10-13) | 323 | no (Pro version) | no (Pro version) | yes (validation) | yes | no | yes, CII + UBL (in-house validator) | yes, CEN 1.3.16, 806 asserts (in-house engine) | partial (XMP profile compared with BT-24) | no | yes, XRechnung 2.6.0 (52 asserts) | no | partial (XMP profile) | none |
 | en16931 | 0.1.0 | MIT AND EUPL-1.2 | 0.1.0 (2026-07-28) | 360 | no | no | yes (validation) | no | no | no | yes, CEN 1.3.16 copied (fontoxpath, exact decimals, no severities) | no | no | no | no | no | none |
-| @fin.cx/einvoice | 11.3.1 | MIT | 11.3.1 (2026-09-30) | 323 | yes | yes | yes | yes | partial (attachment without XMP) | no | partial, rewritten (≈ 200 ids) | no | no | partial, rewritten (12 BR-DE) | no (2 ids) | no | network postinstall (not run) |
+| @fin.cx/einvoice | 11.3.2 | MIT | 11.3.2 (2026-12-03) | 323 | yes | yes | yes | yes | partial (attachment without XMP) | no | partial, rewritten (≈ 200 ids) | no | no | partial, rewritten (12 BR-DE) | no (2 ids) | no | network download script, on request (not run) |
 
 ## Conformance cases (`./run.sh cases`)
 
