@@ -64,7 +64,7 @@ const AgreementMatrix = {
       tbody.append(h('tr', { class: cls, 'data-row': idx },
         h('td', { class: 'name py-1' },
           h('div', { class: 'flex items-baseline gap-2' },
-            h('span', { class: `${r.kind === 'reference' ? 'font-semibold' : 'font-medium'} inline-block max-w-[9rem] truncate align-bottom sm:max-w-none`, title: r.name, text: r.name }),
+            libLink(r, { class: `${r.kind === 'reference' ? 'font-semibold' : 'font-medium'} inline-block max-w-[9rem] truncate align-bottom sm:max-w-none`, title: r.name }),
             r.lang ? h('span', { class: 'tag lang', text: langName(r.lang) }) : null,
             r.kind === 'xslt' ? h('span', { class: 'hidden sm:inline' }, h('span', { class: 'tag', text: 'official XSLT' })) : null,
             r.sub ? h('span', { class: 'hidden text-xs text-muted sm:inline', text: r.sub }) : null)),

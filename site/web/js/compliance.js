@@ -79,7 +79,7 @@ const ComplianceApp = {
         n.miss && `${n.miss} missed`,
       ].filter(Boolean).join(' · ');
     }
-    return { id: lib.id, name: lib.name, lang: lib.lang, kind: lib.kind, cells, flagged, n, group, verdict, score: wrong + n.miss };
+    return { id: lib.id, name: lib.name, lang: lib.lang, kind: lib.kind, url: lib.url, cells, flagged, n, group, verdict, score: wrong + n.miss };
   },
 
   groupLabels: ['Flag the same files as the official schematrons', 'Flag the same files as CEN alone', 'Differ from the official schematrons', 'Flag nothing'],
@@ -169,7 +169,7 @@ const ComplianceApp = {
       h('h2', { id: 'standards', class: 'text-xl font-semibold tracking-tight', text: 'Enforced standards' }),
       h('p', { class: 'mt-1 max-w-3xl text-sm text-ink-2 prose-site' },
         'Surveyed in the libraries’ code, not in their README: files and lines are in each language’s ', h('code', { text: 'COVERAGE.md' }),
-        '. A selection: the most downloaded and the most complete libraries of each language. The last row, ZeRechnung, is its author’s own rating (the author also maintains this bench); the Go libraries are rated by reading their code in ', fileLink('go/COVERAGE.md#coverage-matrix', 'go/COVERAGE.md'), ', on another grid.'),
+        '. A selection: the most downloaded and the most complete libraries of each language, from the one that enforces the most standards to the one that enforces the fewest (ties: the most partly enforced first, then the most enforced through a server, Java or a download). The last row, ZeRechnung, is kept apart: it is its author’s own rating (the author also maintains this bench); the Go libraries are rated by reading their code in ', fileLink('go/COVERAGE.md#coverage-matrix', 'go/COVERAGE.md'), ', on another grid.'),
       h('div', { class: 'card mt-5 p-2 sm:p-3' },
         h('div', { class: 'flex flex-wrap items-center justify-between gap-3 px-3 pt-2' }, StandardsMatrix.legend(s), toggle),
         this.standards));
@@ -227,16 +227,23 @@ const ComplianceApp = {
         : h('p', { class: 'py-8 text-center text-sm text-muted', text: 'No validator in the selected languages.' }));
 
     // Coverage
-    const items = (op) => this.d.libs.filter((l) => l[op] && show(l.lang)).map((l) => ({ id: l.id, name: l.name, lang: l.lang, kind: l.kind, ok: l[op].ok, total: l[op].total }));
+    const items = (op) => this.d.libs.filter((l) => l[op] && show(l.lang)).map((l) => ({ id: l.id, name: l.name, lang: l.lang, kind: l.kind, url: l.url, ok: l[op].ok, total: l[op].total }));
     const ex = items('extract'), pa = items('parse');
     const total = (list, fallback) => (list.length ? Math.max(...list.map((i) => i.total)) : fallback);
     this.coverage.replaceChildren(
       CoverageList.create({ title: 'XML extracted from the hybrid PDFs', unit: 'PDFs', total: total(ex, 104), items: ex, langName: this.langName }),
       CoverageList.create({ title: 'Valid CII invoices parsed into a model', unit: 'files', total: total(pa, 26), items: pa, langName: this.langName }));
 
-    // Standards
+    // Standards: the most standards enforced first, then the most partial,
+    // then the most external; the self-rated row last, kept apart.
     const s = this.d.standards;
-    const srows = s.rows.filter((r) => show(r.lang));
+    const levels = (r) => ['full', 'partial', 'external'].map((lv) => r.cells.filter(([l]) => l === lv).length);
+    const byCounts = (a, b) => {
+      const ca = levels(a), cb = levels(b);
+      return cb[0] - ca[0] || cb[1] - ca[1] || cb[2] - ca[2];
+    };
+    const srows = s.rows.filter((r) => show(r.lang))
+      .sort((a, b) => Number(!!a.selfRated) - Number(!!b.selfRated) || byCounts(a, b) || a.name.localeCompare(b.name));
     this.standards.replaceChildren(srows.length
       ? StandardsMatrix.create({ standards: s, rows: srows, langName: this.langName, details: this.state.details })
       : h('p', { class: 'py-8 text-center text-sm text-muted', text: 'No library in the selected languages.' }));

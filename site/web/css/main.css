@@ -132,6 +132,19 @@ a.link {
 a.link:hover {
   text-decoration-color: currentColor;
 }
+/* A library's name, linked to its page: the ink of the text, underlined. */
+a.lib-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--axis);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a.lib-link:hover,
+a.lib-link:focus-visible {
+  color: var(--accent-ink);
+  text-decoration-color: currentColor;
+}
 .prose-site code {
   font-size: 0.85em;
   background: var(--surface-2);

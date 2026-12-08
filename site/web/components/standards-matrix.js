@@ -29,7 +29,7 @@ const StandardsMatrix = {
         h('th', { scope: 'col', class: 'r', text: 'Enforced' }))),
       h('tbody', {}, rows.map((r) => h('tr', {},
         h('td', { class: 'min-w-[11rem]' },
-          h('div', { class: 'font-medium', text: r.name }),
+          h('div', { class: 'font-medium' }, libLink(r)),
           h('div', { class: 'text-xs text-muted' }, langName(r.lang), r.usage ? ` · ${r.usage}` : '')),
         r.cells.map(([lv, text], i) => h('td', {
           class: 'cell', tabindex: 0, 'data-tip': JSON.stringify([level.get(lv), `${r.name} · ${standards.columns[i].label}`, text]),
