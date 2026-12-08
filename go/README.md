@@ -1,6 +1,6 @@
 # Go e-invoicing libraries benchmarks
 
-This folder measures the Go libraries for Factur-X, ZUGFeRD, XRechnung and EN 16931 on the official ZUGFeRD corpus: response time, memory, and accuracy (extraction, parsing, validation, writing, embedding into a PDF, checking a hybrid PDF). Every library goes through the same harness, the same input files and the same protocol. The libraries, their licenses and what they cover of the standard are in [`COVERAGE.md`](COVERAGE.md). The analysis of each campaign sits next to its results, in `results/<date>/ANALYSIS.md` (latest: [2026-12-06](results/2026-12-06/ANALYSIS.md); the run of 2026-12-07 has no analysis yet).
+This folder measures the Go libraries for Factur-X, ZUGFeRD, XRechnung and EN 16931 on the official ZUGFeRD corpus: response time, memory, and accuracy (extraction, parsing, validation, writing, embedding into a PDF, checking a hybrid PDF). Every library goes through the same harness, the same input files and the same protocol. The libraries, their licenses and what they cover of the standard are in [`COVERAGE.md`](COVERAGE.md). The analysis of each campaign sits next to its results, in `results/<date>/ANALYSIS.md` (latest: [2026-12-07](results/2026-12-07/ANALYSIS.md)).
 
 Each folder of `libs/` is an independent Go module, named after the module it measures: the module path without the host, lowercased, with `/` replaced by `-` (`speedata-einvoice` measures github.com/speedata/einvoice). It measures the version of the library that its `go.mod` requires, or a local clone (see `GO_LOCAL` below). There are 25 modules: 21 e-invoicing libraries and 4 floors, generic PDF or XML libraries that give the minimum cost of an operation in Go (pdfcpu, seehuhn.de/go/pdf, wudi/pdfkit and the standard library).
 
@@ -156,7 +156,7 @@ Conformance cases of [`../cases`](../cases/README.md), run on 2026-12-07 at 19:4
 - **pdf0** (formalis) runs the official rules for each syntax and CIUS and raises the BR-DE and Peppol rules; it misses part of the BR-CO and BR-CL rules. **DCNWS** applies EN 16931 in both syntaxes almost like the reference, but no BR-DE rule: it scores 63 to 64 on XRechnung.
 - kanjo, gobl.de and gobl.cii reject 13, 1 and 1 valid EN 16931 CII cases under BR-CO-25 alone, which no CEN artifact checks; these rejections are not counted against them (see [`../cases`](../cases/README.md#the-score)).
 
-The run of 2026-12-06 remains as history: [`results/2026-12-06/tables.md`](results/2026-12-06/tables.md), with its [analysis](results/2026-12-06/ANALYSIS.md).
+The analysis of this run, [`results/2026-12-07/ANALYSIS.md`](results/2026-12-07/ANALYSIS.md), describes the nine new modules and what changed since 2026-12-06. The run of 2026-12-06 remains as history: [`results/2026-12-06/tables.md`](results/2026-12-06/tables.md), with its [analysis](results/2026-12-06/ANALYSIS.md).
 
 ## Results of 2026-11-16
 
