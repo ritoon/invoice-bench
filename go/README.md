@@ -1,6 +1,6 @@
 # Go e-invoicing libraries benchmarks
 
-This folder measures the Go libraries for Factur-X, ZUGFeRD, XRechnung and EN 16931 on the official ZUGFeRD corpus: response time, memory, and accuracy (extraction, parsing, validation, writing, embedding into a PDF, checking a hybrid PDF). Every library goes through the same harness, the same input files and the same protocol. The libraries, their licenses and what they cover of the standard are in [`COVERAGE.md`](COVERAGE.md). The analysis of each campaign sits next to its results, in `results/<date>/ANALYSIS.md` (latest: [2026-12-06](results/2026-12-06/ANALYSIS.md)).
+This folder measures the Go libraries for Factur-X, ZUGFeRD, XRechnung and EN 16931 on the official ZUGFeRD corpus: response time, memory, and accuracy (extraction, parsing, validation, writing, embedding into a PDF, checking a hybrid PDF). Every library goes through the same harness, the same input files and the same protocol. The libraries, their licenses and what they cover of the standard are in [`COVERAGE.md`](COVERAGE.md). The analysis of each campaign sits next to its results, in `results/<date>/ANALYSIS.md` (latest: [2026-12-06](results/2026-12-06/ANALYSIS.md); the run of 2026-12-07 has no analysis yet).
 
 Each folder of `libs/` is an independent Go module, named after the module it measures: the module path without the host, lowercased, with `/` replaced by `-` (`speedata-einvoice` measures github.com/speedata/einvoice). It measures the version of the library that its `go.mod` requires, or a local clone (see `GO_LOCAL` below). There are 25 modules: 21 e-invoicing libraries and 4 floors, generic PDF or XML libraries that give the minimum cost of an operation in Go (pdfcpu, seehuhn.de/go/pdf, wudi/pdfkit and the standard library).
 
@@ -25,7 +25,7 @@ The repository is maintained by the author of one of the measured libraries, ZeR
 ./run.sh list      # the modules, one per line
 ```
 
-Each command accepts a list of modules, the folder names of `libs/` (`./run.sh bench mgilbir-pdf0 gotenberg-litho`). Without a list, the modules run in alphabetical order. The `OUT`, `COUNT` and `BENCHTIME` variables change the output folder, the number of runs and the duration of each benchmark. A full run of the 16 modules of 2026-12-06 took about ten minutes on an Apple M4 Pro.
+Each command accepts a list of modules, the folder names of `libs/` (`./run.sh bench mgilbir-pdf0 gotenberg-litho`). Without a list, the modules run in alphabetical order. The `OUT`, `COUNT` and `BENCHTIME` variables change the output folder, the number of runs and the duration of each benchmark. A full run of the 25 modules of 2026-12-07 took about thirteen minutes on an Apple M4 Pro.
 
 `GO_LOCAL` measures local clones instead of the versions that the `go.mod` files require, for any library: a space-separated list of `module=dir` pairs, for example a branch before it is merged:
 
@@ -119,39 +119,44 @@ The conformance cases (`TestCases`, `./run.sh cases`) run each validating librar
 - `TestDetail` (in several modules) lists the rules that reject valid XML files.
 - **What the conformance cases show** ([`../cases`](../cases/README.md)): andee applies the BR-DE rules to every document, so it rejects every plain EN 16931 invoice; kanjo has no XRechnung rule set (`cius.fr`, `en16931`, `kanjo`, `orderx`); papierleicht answers `UNSUPPORTED` for a plain EN 16931 UBL invoice; taha and angelo read CII only; fX rejects any document without a Factur-X profile (`PROFILE REQUIRED`); the GOBL libraries reject the test VAT identifiers of the cases (`GOBL-DE-TAX-IDENTITY-01`).
 
-## Results of 2026-12-06
+## Results of 2026-12-07
 
-One full run of the campaign on 2026-12-06 (local time, UTC+1), with the 16 modules of that date: surveys from 19:34 to 19:35, timings from 19:35 to 19:45, conformance cases at 22:20, after the passes of the cross-language campaign. Apple M4 Pro on mains power, high performance mode (`powermode 2`), Go 1.27.4 for every module. Every library is at its latest release (commit `2437608`): ZeRechnung v0.3.0, speedata v0.1.1 (v0.0.23 before), litho v0.0.24 (v0.0.18 before); the thirteen others did not publish a new version. Every module is measured over 3 runs. The machine was not idle during the timings: Spotlight was indexing the new dependencies, and Docker and Chrome were running (load average around 8). The tables are in [`results/2026-12-06/tables.md`](results/2026-12-06/tables.md), with, for each operation, the bytes and the number of allocations of one call (`go test -benchmem`); the analysis, with what changed since 2026-11-22 and why, is in [`results/2026-12-06/ANALYSIS.md`](results/2026-12-06/ANALYSIS.md). The nine modules added on 2026-12-07 (audren, gobl.cii, gobl.peppol, gobl.xinvoice, jxsl13, xinv, surfeur and the seehuhn and pdfkit floors) were not part of this run.
+One full run of the campaign on 2026-12-07 (local time, UTC+1), with the 25 modules of `libs/`: surveys and conformance cases at 19:49, timings from 19:49 to 20:02, in alphabetical order. Apple M4 Pro on mains power, high performance mode (`powermode 2`), Go 1.27.4 for every module, load average between 1.4 and 4.2 during the timings (Docker and Chrome closed). The sixteen modules of 2026-12-06 measure the same versions as then; the nine modules added on 2026-12-07 are measured for the first time: audren v0.2.1, gobl.cii v0.85.0 and gobl.peppol v0.0.5 (GOBL v0.512.0), gobl.xinvoice v0.10.0 (GOBL v0.213.2), jxsl13 v0.2.0, xinv at commit `7b2f526` (with the author's pdfcpu fork), surfeur v0.3.1, and the seehuhn.de/go/pdf v0.8.0 and wudi/pdfkit v0.0.1 floors. Every module is measured over 3 runs. The tables are in [`results/2026-12-07/tables.md`](results/2026-12-07/tables.md), with, for each operation, the bytes and the number of allocations of one call (`go test -benchmem`).
 
-- On each operation, the fastest library and the one that allocates the least is ZeRechnung. The next ones: extraction of the 149 KB PDF, speedata 73.6 µs (×3.2) and litho 105 µs; parsing 13 KB, angelo and fX 113 and 114 µs (×6.1); validation of 13 KB, fX 115 µs (×4.4, but it rejects the 26 valid files) and pdf0 130 µs (×5.0); writing 13 KB, fX 20.0 µs (×6.1) and dotwave 20.9 µs; embedding into the host with an xref stream, pdf0 459 µs (×5.1); checking the 149 KB PDF, DCNWS 1.10 ms (×1.9) and pdf0 2.21 ms. Parsing 13 KB takes 29 KB in 104 allocations, when tokenization alone with `encoding/xml` (floor) takes 31 KB and 711.
-- speedata v0.1.1 now raises BR-CL-25 on the two valid files that the CEN artifacts flag (2/26 instead of 0); its validation of the 13 KB XML takes 1.87 ms instead of 1.06 ms, with 87,642 allocations instead of 46,459. litho v0.0.24 embeds into the host with an xref stream in 38.54 ms instead of 34.63 ms. The libraries whose version did not change moved by −9.5 to +7.6% (median −1.1%).
+- On each operation, the fastest library and the one that allocates the least is ZeRechnung. The next ones: extraction of the 149 KB PDF, jxsl13 72.2 µs (×3.0) and speedata 73.3 µs, which read the PDF with the same speedata/pdfdisassembler package (401 KB in 318 allocations for both); parsing 13 KB, angelo 111 µs (×6.4) and fX 119 µs; validation of 13 KB, fX 121 µs (×4.5, but it rejects the 26 valid files) and pdf0 126 µs (×4.7); writing 13 KB, audren 4.4 µs (×1.3) and surfeur 16.3 µs from hand-built models (not comparable, see [Known specifics](#known-specifics)), then fX 20.2 µs (×6.1) and gobl.xinvoice 20.8 µs; embedding, the seehuhn floor 268 and 276 µs (×2.9 and ×2.8), kanjo 301 µs into the host with a classic xref table, pdf0 470 µs into the host with an xref stream; checking the 149 KB PDF, DCNWS 1.16 ms (×1.9) and pdf0 2.22 ms.
+- **The nine new modules.** jxsl13 parses 13 KB in 264 µs, validates it in 872 µs (one valid file flagged out of 26) and writes it in 24.7 µs. The GOBL libraries parse 13 KB in 199 µs (gobl.xinvoice) to 564 µs (gobl.peppol) and validate it in 0.40 to 1.87 ms; their GOBL rules flag 20 (gobl.cii), 25 (gobl.xinvoice) and 26 (gobl.peppol) of the 26 valid files, on the test VAT identifiers of the corpus. xinv embeds in 1.13 and 1.20 ms, surfeur in 811 µs into the host with a classic xref table (it fails on the other, like andee and kanjo). The pdfkit floor extracts in 998 µs, decoding every stream of the file first.
+- **The sixteen modules of 2026-12-06** moved by −11 to +14% (median +1.1%) on the 151 benchmarks they share with that run, at the same versions.
 
 ### Confidence by country
 
-Conformance cases of [`../cases`](../cases/README.md), run on 2026-12-06 at 22:20 with the module versions of this campaign. Score out of 100: 100 × √(S × D), S the share of valid cases accepted, D the mean detection of the expected rules (1 raised, 0.5 rejected otherwise, 0 accepted); Germany is the mean of four parts, EN 16931 and XRechnung 3.0.2, each in CII and UBL. Reference: KoSIT validator 1.6.3 with the XRechnung 3.0.2 configuration of 2026-08-31. Details, rules raised by family: [`results/2026-12-06/tables.md`](results/2026-12-06/tables.md).
+Conformance cases of [`../cases`](../cases/README.md), run on 2026-12-07 at 19:49 with the module versions of this campaign. Score out of 100: 100 × √(S × D), S the share of valid cases accepted, D the mean detection of the expected rules (1 raised, 0.5 rejected otherwise, 0 accepted); Germany is the mean of four parts, EN 16931 and XRechnung 3.0.2, each in CII and UBL. Reference: KoSIT validator 1.6.3 with the XRechnung 3.0.2 configuration of 2026-08-31. Details, rules raised by family: [`results/2026-12-07/tables.md`](results/2026-12-07/tables.md).
 
 | Library | Germany | EN 16931, CII | EN 16931, UBL | XRechnung, CII | XRechnung, UBL | Valid accepted | Invalid rejected |
 |---|---|---|---|---|---|---|---|
 | ZeRechnung ‡ | 100 | 100 | 100 | 100 | 100 | 208/208 | 351/351 |
 | pdf0 | 93 | 92 | 93 | 92 | 95 | 204/208 | 301/351 |
 | DCNWS | 81 | 98 | 100 | 64 | 63 | 193/208 | 236/351 |
+| jxsl13 | 77 | 84 | 63 | 85 | 75 | 172/208 | 299/351 |
 | papierleicht | 63 | 83 | 0 | 88 | 82 | 153/208 | 348/351 |
 | kanjo | 61 | 91 | 58 | 47 | 47 | 163/208 | 193/351 |
 | andee | 37 | 0 | 0 | 74 | 74 | 164/208 | 265/351 |
-| gobl.de † | 24 | 73 | 0 | 11 | 13 | 19/208 | 341/351 |
 | taha | 20 | 39 | 0 | 40 | 0 | 82/208 | 209/351 |
 | angelo | 11 | 0 | 0 | 43 | 0 | 29/208 | 350/351 |
+| gobl.de | 11 | 20 | 0 | 11 | 13 | 6/208 | 341/351 |
+| gobl.cii | 7 | 19 | 0 | 10 | 0 | 3/208 | 344/351 |
+| gobl.xinvoice | 4 | 17 | 0 | 0 | 0 | 1/208 | 339/351 |
 | fX | 0 | 0 | 0 | 0 | 0 | 0/208 | 351/351 |
+| gobl.peppol | 0 | 0 | 0 | 0 | 0 | 0/208 | 351/351 |
 
 ‡ The mutation cases come from ZeRechnung's own tests (the [selection bias](../cases/README.md#limits)): it was written against them, the other libraries were not. Its score is an upper bound, not comparable with the others. The cases come from its commit `9b9f489`; the KoSIT test suite, written independently, makes up 86 of the 208 valid cases.
 
-† With the adapter of this run, which joined the faults of a document into one message: 11 with one entry per fault, the adapter since 2026-12-07 (see [Known specifics](#known-specifics)).
+- **Since 2026-12-06, one score changed**, gobl.de's (24 → 11), at the same version: its adapter now reports one entry per GOBL fault, as for the other libraries (see [Known specifics](#known-specifics)). The other scores are the same.
+- **jxsl13** raises the BR-DE and Peppol rules (24 of 31 and 22 of 22) and most VAT category rules, but few BR-CL and BR-DEC rules (6 of 22, 1 of 18); both its rule packs refuse the Extension and CVD documents, 30 of the 36 valid cases it rejects.
+- **The GOBL libraries** reject almost every valid case on GOBL's own rules (test VAT identifiers, and for gobl.peppol the electronic address rules R010 and R020); speedata, whose module has no `TestCases`, and litho, which only checks a whole PDF, are not rated, nor are audren, surfeur and xinv, which do not validate.
+- **pdf0** (formalis) runs the official rules for each syntax and CIUS and raises the BR-DE and Peppol rules; it misses part of the BR-CO and BR-CL rules. **DCNWS** applies EN 16931 in both syntaxes almost like the reference, but no BR-DE rule: it scores 63 to 64 on XRechnung.
+- kanjo, gobl.de and gobl.cii reject 13, 1 and 1 valid EN 16931 CII cases under BR-CO-25 alone, which no CEN artifact checks; these rejections are not counted against them (see [`../cases`](../cases/README.md#the-score)).
 
-- **The other scores did not change** since 2026-11-22: the rated libraries kept their version. speedata, whose module has no `TestCases`, and litho, which only checks a whole PDF, are not rated. ZeRechnung went from 99 to 100: on 2026-11-22 it rejected a CII invoice with `TestIndicator` (CII-SR-002, a warning for the reference).
-- **pdf0** (formalis) runs the official rules for each syntax and CIUS and raises the BR-DE and Peppol rules; it misses part of the BR-CO and BR-CL rules.
-- **DCNWS** applies EN 16931 in both syntaxes almost like the reference, but no BR-DE rule: it scores 63 to 64 on XRechnung.
-- kanjo and gobl.de reject the 13 and 14 valid EN 16931 CII cases under BR-CO-25, which no CEN artifact checks; these rejections are not counted against them (see [`../cases`](../cases/README.md#the-score)).
-- **The modules added on 2026-12-07**, run on the same cases with the same versions as above, on 2026-12-07: jxsl13 77 (EN 16931 CII 84, UBL 63; XRechnung CII 85, UBL 75), gobl.cii 7, gobl.xinvoice 4, gobl.peppol 0. audren, surfeur and xinv do not validate.
+The run of 2026-12-06 remains as history: [`results/2026-12-06/tables.md`](results/2026-12-06/tables.md), with its [analysis](results/2026-12-06/ANALYSIS.md).
 
 ## Results of 2026-11-16
 

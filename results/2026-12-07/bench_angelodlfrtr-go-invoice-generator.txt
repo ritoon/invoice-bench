@@ -1,0 +1,36 @@
+github.com/angelodlfrtr/go-invoice-generator v0.8.0
+github.com/pdfcpu/pdfcpu v0.12.0
+go version go1.27.4 darwin/arm64
+goos: darwin
+goarch: arm64
+pkg: github.com/ritoon/invoice-bench/go/libs/angelodlfrtr-go-invoice-generator
+cpu: Apple M4 Pro
+BenchmarkExtract_Small-14          	    3316	    359952 ns/op	 414.18 MB/s	  643036 B/op	    3303 allocs/op
+BenchmarkExtract_Small-14          	    3434	    348151 ns/op	 428.22 MB/s	  643034 B/op	    3303 allocs/op
+BenchmarkExtract_Small-14          	    3156	    355743 ns/op	 419.08 MB/s	  643037 B/op	    3303 allocs/op
+BenchmarkExtract_Large-14          	     470	   2626425 ns/op	 420.67 MB/s	 4166225 B/op	    3958 allocs/op
+BenchmarkExtract_Large-14          	     463	   2578346 ns/op	 428.52 MB/s	 4166222 B/op	    3958 allocs/op
+BenchmarkExtract_Large-14          	     466	   2571724 ns/op	 429.62 MB/s	 4166226 B/op	    3958 allocs/op
+BenchmarkExtract_Minimum-14        	    4875	    243338 ns/op	 366.76 MB/s	  511071 B/op	    2685 allocs/op
+BenchmarkExtract_Minimum-14        	    4776	    248338 ns/op	 359.37 MB/s	  511113 B/op	    2686 allocs/op
+BenchmarkExtract_Minimum-14        	    4776	    250616 ns/op	 356.11 MB/s	  511120 B/op	    2686 allocs/op
+BenchmarkParse_Small-14            	   10000	    115266 ns/op	 114.11 MB/s	   57416 B/op	    1268 allocs/op
+BenchmarkParse_Small-14            	   10000	    115199 ns/op	 114.18 MB/s	   57416 B/op	    1268 allocs/op
+BenchmarkParse_Small-14            	   10000	    115063 ns/op	 114.31 MB/s	   57416 B/op	    1268 allocs/op
+BenchmarkParse_Lines-14            	    6812	    183295 ns/op	 102.58 MB/s	   94241 B/op	    2228 allocs/op
+BenchmarkParse_Lines-14            	    6657	    186876 ns/op	 100.61 MB/s	   94241 B/op	    2228 allocs/op
+BenchmarkParse_Lines-14            	    5950	    190168 ns/op	  98.87 MB/s	   94241 B/op	    2228 allocs/op
+BenchmarkParse_Large-14            	     165	   7060713 ns/op	 184.87 MB/s	 4253219 B/op	    1509 allocs/op
+BenchmarkParse_Large-14            	     171	   7016220 ns/op	 186.04 MB/s	 4253221 B/op	    1509 allocs/op
+BenchmarkParse_Large-14            	     168	   6968790 ns/op	 187.31 MB/s	 4253218 B/op	    1509 allocs/op
+BenchmarkParseValidate_Small-14    	    8508	    140775 ns/op	  93.43 MB/s	   92758 B/op	    1912 allocs/op
+BenchmarkParseValidate_Small-14    	    8720	    139755 ns/op	  94.11 MB/s	   92764 B/op	    1912 allocs/op
+BenchmarkParseValidate_Small-14    	    8800	    140324 ns/op	  93.73 MB/s	   92762 B/op	    1912 allocs/op
+BenchmarkParseValidate_Lines-14    	    5733	    211585 ns/op	  88.86 MB/s	  134680 B/op	    3050 allocs/op
+BenchmarkParseValidate_Lines-14    	    5678	    213708 ns/op	  87.98 MB/s	  134682 B/op	    3050 allocs/op
+BenchmarkParseValidate_Lines-14    	    5695	    211819 ns/op	  88.76 MB/s	  134682 B/op	    3050 allocs/op
+BenchmarkParseValidate_Large-14    	     174	   6863677 ns/op	 190.18 MB/s	 4289935 B/op	    2133 allocs/op
+BenchmarkParseValidate_Large-14    	     174	   6928122 ns/op	 188.41 MB/s	 4289947 B/op	    2133 allocs/op
+BenchmarkParseValidate_Large-14    	     170	   6957406 ns/op	 187.61 MB/s	 4289947 B/op	    2133 allocs/op
+PASS
+ok  	github.com/ritoon/invoice-bench/go/libs/angelodlfrtr-go-invoice-generator	32.694s

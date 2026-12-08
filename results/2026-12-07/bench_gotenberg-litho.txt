@@ -1,0 +1,32 @@
+github.com/gotenberg/litho v0.0.24
+go version go1.27.4 darwin/arm64
+goos: darwin
+goarch: arm64
+pkg: github.com/ritoon/invoice-bench/go/libs/gotenberg-litho
+cpu: Apple M4 Pro
+BenchmarkEmbedClassic_Small-14    	      32	  35834339 ns/op	   3.90 MB/s	36676848 B/op	  383190 allocs/op
+BenchmarkEmbedClassic_Small-14    	      33	  35950330 ns/op	   3.89 MB/s	36563111 B/op	  383175 allocs/op
+BenchmarkEmbedClassic_Small-14    	      33	  35732050 ns/op	   3.91 MB/s	36581993 B/op	  383176 allocs/op
+BenchmarkExtract_Small-14         	   10000	    106672 ns/op	1397.60 MB/s	  599030 B/op	     826 allocs/op
+BenchmarkExtract_Small-14         	   10000	    104900 ns/op	1421.21 MB/s	  599030 B/op	     826 allocs/op
+BenchmarkExtract_Small-14         	   10000	    105427 ns/op	1414.10 MB/s	  599030 B/op	     826 allocs/op
+BenchmarkExtract_Large-14         	    7693	    164822 ns/op	6703.37 MB/s	  897382 B/op	    1388 allocs/op
+BenchmarkExtract_Large-14         	    6778	    163559 ns/op	6755.14 MB/s	  897383 B/op	    1388 allocs/op
+BenchmarkExtract_Large-14         	    7180	    157542 ns/op	7013.14 MB/s	  897385 B/op	    1388 allocs/op
+BenchmarkExtract_Minimum-14       	   23264	     51212 ns/op	1742.68 MB/s	  402782 B/op	     654 allocs/op
+BenchmarkExtract_Minimum-14       	   23515	     51423 ns/op	1735.53 MB/s	  402783 B/op	     654 allocs/op
+BenchmarkExtract_Minimum-14       	   23197	     51443 ns/op	1734.85 MB/s	  402782 B/op	     654 allocs/op
+BenchmarkExtract_Extended-14      	   10000	    112358 ns/op	1401.28 MB/s	  538903 B/op	     892 allocs/op
+BenchmarkExtract_Extended-14      	   10000	    112531 ns/op	1399.12 MB/s	  538904 B/op	     892 allocs/op
+BenchmarkExtract_Extended-14      	    9927	    130203 ns/op	1209.23 MB/s	  538902 B/op	     892 allocs/op
+BenchmarkCheckPDF_Small-14        	      54	  20982905 ns/op	   7.11 MB/s	17553548 B/op	  298500 allocs/op
+BenchmarkCheckPDF_Small-14        	      57	  20403325 ns/op	   7.31 MB/s	17546755 B/op	  298500 allocs/op
+BenchmarkCheckPDF_Small-14        	      60	  20151124 ns/op	   7.40 MB/s	17552958 B/op	  298500 allocs/op
+BenchmarkCheckPDF_Large-14        	      54	  21374400 ns/op	  51.69 MB/s	19315630 B/op	  315571 allocs/op
+BenchmarkCheckPDF_Large-14        	      55	  21408011 ns/op	  51.61 MB/s	19287555 B/op	  315569 allocs/op
+BenchmarkCheckPDF_Large-14        	      56	  21433759 ns/op	  51.55 MB/s	19319793 B/op	  315569 allocs/op
+BenchmarkEmbed_Small-14           	      30	  36110997 ns/op	   3.77 MB/s	37059898 B/op	  383546 allocs/op
+BenchmarkEmbed_Small-14           	      33	  35109381 ns/op	   3.88 MB/s	37005919 B/op	  383540 allocs/op
+BenchmarkEmbed_Small-14           	      33	  35309006 ns/op	   3.86 MB/s	36992746 B/op	  383537 allocs/op
+PASS
+ok  	github.com/ritoon/invoice-bench/go/libs/gotenberg-litho	28.746s

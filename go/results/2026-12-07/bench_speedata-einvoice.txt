@@ -1,0 +1,45 @@
+github.com/speedata/einvoice v0.1.1
+github.com/speedata/pdfdisassembler v0.0.9
+go version go1.27.4 darwin/arm64
+goos: darwin
+goarch: arm64
+pkg: github.com/ritoon/invoice-bench/go/libs/speedata-einvoice
+cpu: Apple M4 Pro
+BenchmarkExtract_Small-14          	   16213	     73300 ns/op	2033.89 MB/s	  410529 B/op	     318 allocs/op
+BenchmarkExtract_Small-14          	   16465	     72978 ns/op	2042.85 MB/s	  410529 B/op	     318 allocs/op
+BenchmarkExtract_Small-14          	   16291	     73691 ns/op	2023.09 MB/s	  410529 B/op	     318 allocs/op
+BenchmarkExtract_Large-14          	    4911	    239105 ns/op	4620.84 MB/s	 2391800 B/op	     522 allocs/op
+BenchmarkExtract_Large-14          	    4825	    238867 ns/op	4625.44 MB/s	 2391800 B/op	     522 allocs/op
+BenchmarkExtract_Large-14          	    5025	    238266 ns/op	4637.11 MB/s	 2391800 B/op	     522 allocs/op
+BenchmarkExtract_Minimum-14        	   44853	     26972 ns/op	3308.85 MB/s	  221312 B/op	     246 allocs/op
+BenchmarkExtract_Minimum-14        	   44828	     26586 ns/op	3356.85 MB/s	  221312 B/op	     246 allocs/op
+BenchmarkExtract_Minimum-14        	   45321	     26327 ns/op	3389.97 MB/s	  221312 B/op	     246 allocs/op
+BenchmarkExtract_Extended-14       	   14556	     82549 ns/op	1907.28 MB/s	  452042 B/op	     267 allocs/op
+BenchmarkExtract_Extended-14       	   12844	     91353 ns/op	1723.49 MB/s	  452042 B/op	     267 allocs/op
+BenchmarkExtract_Extended-14       	   14476	     83270 ns/op	1890.78 MB/s	  452042 B/op	     267 allocs/op
+BenchmarkParse_Small-14            	    5685	    207307 ns/op	  63.45 MB/s	  341634 B/op	    4571 allocs/op
+BenchmarkParse_Small-14            	    5772	    206961 ns/op	  63.55 MB/s	  341634 B/op	    4571 allocs/op
+BenchmarkParse_Small-14            	    5880	    208172 ns/op	  63.18 MB/s	  341634 B/op	    4571 allocs/op
+BenchmarkParse_Lines-14            	    3480	    354276 ns/op	  53.07 MB/s	  570539 B/op	    7898 allocs/op
+BenchmarkParse_Lines-14            	    3352	    348905 ns/op	  53.89 MB/s	  570539 B/op	    7898 allocs/op
+BenchmarkParse_Lines-14            	    3576	    345927 ns/op	  54.35 MB/s	  570540 B/op	    7898 allocs/op
+BenchmarkParse_Large-14            	     152	   7828572 ns/op	 166.74 MB/s	 9468709 B/op	    5462 allocs/op
+BenchmarkParse_Large-14            	     153	   7832927 ns/op	 166.64 MB/s	 9468709 B/op	    5462 allocs/op
+BenchmarkParse_Large-14            	     151	   7820046 ns/op	 166.92 MB/s	 9468707 B/op	    5462 allocs/op
+BenchmarkParseValidate_Small-14    	     604	   1994854 ns/op	   6.59 MB/s	 3925531 B/op	   87642 allocs/op
+BenchmarkParseValidate_Small-14    	     612	   1917426 ns/op	   6.86 MB/s	 3925568 B/op	   87642 allocs/op
+BenchmarkParseValidate_Small-14    	     627	   1906171 ns/op	   6.90 MB/s	 3924402 B/op	   87642 allocs/op
+BenchmarkParseValidate_Lines-14    	     344	   3570041 ns/op	   5.27 MB/s	 7618252 B/op	  156094 allocs/op
+BenchmarkParseValidate_Lines-14    	     336	   3600018 ns/op	   5.22 MB/s	 7614405 B/op	  156094 allocs/op
+BenchmarkParseValidate_Lines-14    	     340	   3529590 ns/op	   5.33 MB/s	 7614074 B/op	  156093 allocs/op
+BenchmarkParseValidate_Large-14    	     121	   9830168 ns/op	 132.79 MB/s	14549937 B/op	  110539 allocs/op
+BenchmarkParseValidate_Large-14    	     124	   9566347 ns/op	 136.45 MB/s	14551716 B/op	  110539 allocs/op
+BenchmarkParseValidate_Large-14    	     121	   9859240 ns/op	 132.39 MB/s	14548438 B/op	  110538 allocs/op
+BenchmarkWrite_Small-14            	   42676	     28424 ns/op	   45652 B/op	     988 allocs/op
+BenchmarkWrite_Small-14            	   43026	     27879 ns/op	   45594 B/op	     988 allocs/op
+BenchmarkWrite_Small-14            	   43129	     27839 ns/op	   45696 B/op	     988 allocs/op
+BenchmarkWrite_Lines-14            	   23428	     50995 ns/op	   78458 B/op	    1804 allocs/op
+BenchmarkWrite_Lines-14            	   23520	     52081 ns/op	   78631 B/op	    1804 allocs/op
+BenchmarkWrite_Lines-14            	   23718	     50687 ns/op	   78388 B/op	    1804 allocs/op
+PASS
+ok  	github.com/ritoon/invoice-bench/go/libs/speedata-einvoice	43.524s

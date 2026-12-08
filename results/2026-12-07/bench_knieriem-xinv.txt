@@ -1,0 +1,15 @@
+github.com/knieriem/xinv v0.0.0-20260616080253-7b2f526c02fc
+github.com/pdfcpu/pdfcpu v0.13.0 => github.com/knieriem/pdfcpu v0.0.0-20260609213303-f9cf18c4bc96
+go version go1.27.4 darwin/arm64
+goos: darwin
+goarch: arm64
+pkg: github.com/ritoon/invoice-bench/go/libs/knieriem-xinv
+cpu: Apple M4 Pro
+BenchmarkEmbedClassic_Small-14    	     943	   1150785 ns/op	 121.46 MB/s	 5416062 B/op	    8528 allocs/op
+BenchmarkEmbedClassic_Small-14    	    1062	   1144058 ns/op	 122.18 MB/s	 5416037 B/op	    8529 allocs/op
+BenchmarkEmbedClassic_Small-14    	     914	   1152193 ns/op	 121.31 MB/s	 5416061 B/op	    8529 allocs/op
+BenchmarkEmbed_Small-14           	    1010	   1183988 ns/op	 115.13 MB/s	 5468025 B/op	    8584 allocs/op
+BenchmarkEmbed_Small-14           	     996	   1197710 ns/op	 113.81 MB/s	 5468126 B/op	    8585 allocs/op
+BenchmarkEmbed_Small-14           	    1003	   1197912 ns/op	 113.79 MB/s	 5468121 B/op	    8585 allocs/op
+PASS
+ok  	github.com/ritoon/invoice-bench/go/libs/knieriem-xinv	7.291s

@@ -1,0 +1,50 @@
+github.com/andeedotnet/go-xinvoice v0.1.4
+github.com/andeedotnet/go-xinvoice-pdf v0.1.4
+github.com/pdfcpu/pdfcpu v0.13.0
+go version go1.27.4 darwin/arm64
+goos: darwin
+goarch: arm64
+pkg: github.com/ritoon/invoice-bench/go/libs/andeedotnet-go-xinvoice
+cpu: Apple M4 Pro
+BenchmarkExtract_Small-14          	    2431	    490143 ns/op	 304.16 MB/s	  673920 B/op	    4390 allocs/op
+BenchmarkExtract_Small-14          	    2454	    481779 ns/op	 309.44 MB/s	  673916 B/op	    4390 allocs/op
+BenchmarkExtract_Small-14          	    2493	    486786 ns/op	 306.26 MB/s	  673921 B/op	    4390 allocs/op
+BenchmarkExtract_Large-14          	    1735	    684791 ns/op	1613.44 MB/s	 1750761 B/op	    5031 allocs/op
+BenchmarkExtract_Large-14          	    1790	    681671 ns/op	1620.82 MB/s	 1750767 B/op	    5031 allocs/op
+BenchmarkExtract_Large-14          	    1743	    689303 ns/op	1602.87 MB/s	 1750757 B/op	    5031 allocs/op
+BenchmarkExtract_Minimum-14        	    2305	    502595 ns/op	 177.57 MB/s	  679714 B/op	    3392 allocs/op
+BenchmarkExtract_Minimum-14        	    2370	    504442 ns/op	 176.92 MB/s	  679722 B/op	    3392 allocs/op
+BenchmarkExtract_Minimum-14        	    2362	    511695 ns/op	 174.41 MB/s	  679735 B/op	    3393 allocs/op
+BenchmarkParse_Small-14            	    7239	    162540 ns/op	  80.92 MB/s	   80152 B/op	    1326 allocs/op
+BenchmarkParse_Small-14            	    7305	    162770 ns/op	  80.81 MB/s	   80152 B/op	    1326 allocs/op
+BenchmarkParse_Small-14            	    7410	    163136 ns/op	  80.63 MB/s	   80152 B/op	    1326 allocs/op
+BenchmarkParse_Lines-14            	    5193	    228295 ns/op	  82.36 MB/s	  118112 B/op	    2241 allocs/op
+BenchmarkParse_Lines-14            	    5203	    228451 ns/op	  82.30 MB/s	  118112 B/op	    2241 allocs/op
+BenchmarkParse_Lines-14            	    5304	    227448 ns/op	  82.67 MB/s	  118112 B/op	    2241 allocs/op
+BenchmarkParse_Large-14            	     174	   6905738 ns/op	 189.02 MB/s	 8186037 B/op	    1643 allocs/op
+BenchmarkParse_Large-14            	     172	   6917986 ns/op	 188.68 MB/s	 8186034 B/op	    1643 allocs/op
+BenchmarkParse_Large-14            	     172	   6945366 ns/op	 187.94 MB/s	 8186037 B/op	    1643 allocs/op
+BenchmarkParseValidate_Small-14    	    6177	    188032 ns/op	  69.95 MB/s	  101992 B/op	    2166 allocs/op
+BenchmarkParseValidate_Small-14    	    6483	    187894 ns/op	  70.00 MB/s	  101992 B/op	    2166 allocs/op
+BenchmarkParseValidate_Small-14    	    6405	    193645 ns/op	  67.92 MB/s	  101992 B/op	    2166 allocs/op
+BenchmarkParseValidate_Lines-14    	    4312	    272590 ns/op	  68.98 MB/s	  158741 B/op	    3770 allocs/op
+BenchmarkParseValidate_Lines-14    	    4478	    270263 ns/op	  69.57 MB/s	  158740 B/op	    3770 allocs/op
+BenchmarkParseValidate_Lines-14    	    4483	    270054 ns/op	  69.62 MB/s	  158740 B/op	    3770 allocs/op
+BenchmarkParseValidate_Large-14    	     176	   6851931 ns/op	 190.50 MB/s	 8203403 B/op	    2284 allocs/op
+BenchmarkParseValidate_Large-14    	     171	   6976771 ns/op	 187.09 MB/s	 8203406 B/op	    2284 allocs/op
+BenchmarkParseValidate_Large-14    	     171	   6905285 ns/op	 189.03 MB/s	 8203405 B/op	    2284 allocs/op
+BenchmarkWrite_Small-14            	    4238	    282618 ns/op	  169369 B/op	    2980 allocs/op
+BenchmarkWrite_Small-14            	    4179	    287255 ns/op	  169369 B/op	    2980 allocs/op
+BenchmarkWrite_Small-14            	    4134	    287563 ns/op	  169369 B/op	    2980 allocs/op
+BenchmarkWrite_Lines-14            	    2372	    506212 ns/op	  305921 B/op	    5206 allocs/op
+BenchmarkWrite_Lines-14            	    2398	    493840 ns/op	  305921 B/op	    5206 allocs/op
+BenchmarkWrite_Lines-14            	    2448	    501543 ns/op	  305921 B/op	    5206 allocs/op
+--- FAIL: BenchmarkEmbed_Small
+    harness.go:89: embedded PDF does not round-trip: xinvoice-pdf: read PDF: pdfcpu: IsObjValid: no entry for obj#20
+BenchmarkEmbedClassic_Small-14     	    2113	    552349 ns/op	 253.06 MB/s	 2080725 B/op	    6813 allocs/op
+BenchmarkEmbedClassic_Small-14     	    2193	    553918 ns/op	 252.34 MB/s	 2080557 B/op	    6813 allocs/op
+BenchmarkEmbedClassic_Small-14     	    2191	    547909 ns/op	 255.11 MB/s	 2081260 B/op	    6813 allocs/op
+FAIL
+exit status 1
+FAIL	github.com/ritoon/invoice-bench/go/libs/andeedotnet-go-xinvoice	43.396s
+FAIL

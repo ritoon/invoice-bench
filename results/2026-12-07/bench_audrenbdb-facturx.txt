@@ -1,0 +1,11 @@
+github.com/audrenbdb/facturx v0.2.1
+go version go1.27.4 darwin/arm64
+goos: darwin
+goarch: arm64
+pkg: github.com/ritoon/invoice-bench/go/libs/audrenbdb-facturx
+cpu: Apple M4 Pro
+BenchmarkWrite_Small-14    	  264651	      4494 ns/op	   15482 B/op	      91 allocs/op
+BenchmarkWrite_Small-14    	  271599	      4490 ns/op	   15483 B/op	      91 allocs/op
+BenchmarkWrite_Small-14    	  254827	      4464 ns/op	   15483 B/op	      91 allocs/op
+PASS
+ok  	github.com/ritoon/invoice-bench/go/libs/audrenbdb-facturx	3.822s

@@ -1,0 +1,19 @@
+go version go1.27.4 darwin/arm64
+goos: darwin
+goarch: arm64
+pkg: github.com/ritoon/invoice-bench/go/libs/stdlib
+cpu: Apple M4 Pro
+BenchmarkFloor_XMLRawToken_Small-14    	   12584	     94942 ns/op	 138.54 MB/s	   31344 B/op	     711 allocs/op
+BenchmarkFloor_XMLRawToken_Small-14    	   12030	     99762 ns/op	 131.84 MB/s	   31344 B/op	     711 allocs/op
+BenchmarkFloor_XMLRawToken_Small-14    	   12073	     98616 ns/op	 133.38 MB/s	   31344 B/op	     711 allocs/op
+BenchmarkFloor_XMLRawToken_Lines-14    	    8274	    146184 ns/op	 128.62 MB/s	   48448 B/op	    1243 allocs/op
+BenchmarkFloor_XMLRawToken_Lines-14    	    8113	    147614 ns/op	 127.37 MB/s	   48448 B/op	    1243 allocs/op
+BenchmarkFloor_XMLRawToken_Lines-14    	    8079	    146806 ns/op	 128.07 MB/s	   48448 B/op	    1243 allocs/op
+BenchmarkFloor_XMLRawToken_Large-14    	     178	   6748186 ns/op	 193.43 MB/s	 4223266 B/op	     895 allocs/op
+BenchmarkFloor_XMLRawToken_Large-14    	     174	   6851260 ns/op	 190.52 MB/s	 4223267 B/op	     895 allocs/op
+BenchmarkFloor_XMLRawToken_Large-14    	     175	   6770622 ns/op	 192.79 MB/s	 4223267 B/op	     895 allocs/op
+BenchmarkFloor_Memcpy_PDFSmall-14      	  766687	      1548 ns/op	96305.13 MB/s	       0 B/op	       0 allocs/op
+BenchmarkFloor_Memcpy_PDFSmall-14      	  668118	      1734 ns/op	85986.08 MB/s	       0 B/op	       0 allocs/op
+BenchmarkFloor_Memcpy_PDFSmall-14      	  662156	      1584 ns/op	94135.25 MB/s	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/ritoon/invoice-bench/go/libs/stdlib	14.457s
