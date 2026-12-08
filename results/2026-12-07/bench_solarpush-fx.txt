@@ -1,0 +1,42 @@
+github.com/pdfcpu/pdfcpu v0.13.0
+github.com/solarpush/fx v1.4.0 => ../../.deps/solarpush-fx
+go version go1.27.4 darwin/arm64
+goos: darwin
+goarch: arm64
+pkg: github.com/ritoon/invoice-bench/go/libs/solarpush-fx
+cpu: Apple M4 Pro
+BenchmarkExtract_Small-14          	    3284	    348399 ns/op	 427.91 MB/s	  643032 B/op	    3305 allocs/op
+BenchmarkExtract_Small-14          	    3600	    332822 ns/op	 447.94 MB/s	  643027 B/op	    3305 allocs/op
+BenchmarkExtract_Small-14          	    3552	    338509 ns/op	 440.41 MB/s	  643033 B/op	    3305 allocs/op
+BenchmarkExtract_Large-14          	     462	   2503090 ns/op	 441.40 MB/s	 4166698 B/op	    3969 allocs/op
+BenchmarkExtract_Large-14          	     464	   2510264 ns/op	 440.14 MB/s	 4166777 B/op	    3969 allocs/op
+BenchmarkExtract_Large-14          	     468	   2529013 ns/op	 436.88 MB/s	 4166644 B/op	    3968 allocs/op
+BenchmarkExtract_Minimum-14        	    5157	    247699 ns/op	 360.30 MB/s	  511156 B/op	    2690 allocs/op
+BenchmarkExtract_Minimum-14        	    4980	    263690 ns/op	 338.45 MB/s	  511178 B/op	    2690 allocs/op
+BenchmarkExtract_Minimum-14        	    4765	    251417 ns/op	 354.97 MB/s	  511187 B/op	    2690 allocs/op
+BenchmarkParse_Small-14            	   10000	    114662 ns/op	 114.71 MB/s	   54320 B/op	    1165 allocs/op
+BenchmarkParse_Small-14            	   10000	    114071 ns/op	 115.31 MB/s	   54320 B/op	    1165 allocs/op
+BenchmarkParse_Small-14            	   10000	    114534 ns/op	 114.84 MB/s	   54320 B/op	    1165 allocs/op
+BenchmarkParse_Lines-14            	    6414	    188232 ns/op	  99.89 MB/s	   89800 B/op	    2057 allocs/op
+BenchmarkParse_Lines-14            	    6630	    185704 ns/op	 101.25 MB/s	   89800 B/op	    2057 allocs/op
+BenchmarkParse_Lines-14            	    6506	    183332 ns/op	 102.56 MB/s	   89800 B/op	    2057 allocs/op
+BenchmarkParse_Large-14            	     168	   7216249 ns/op	 180.88 MB/s	 4251034 B/op	    1425 allocs/op
+BenchmarkParse_Large-14            	     165	   7187450 ns/op	 181.61 MB/s	 4251032 B/op	    1425 allocs/op
+BenchmarkParse_Large-14            	     170	   7140647 ns/op	 182.80 MB/s	 4251033 B/op	    1425 allocs/op
+BenchmarkParseValidate_Small-14    	    9460	    123197 ns/op	 106.76 MB/s	   59293 B/op	    1224 allocs/op
+BenchmarkParseValidate_Small-14    	   10000	    118539 ns/op	 110.96 MB/s	   59293 B/op	    1224 allocs/op
+BenchmarkParseValidate_Small-14    	   10000	    117383 ns/op	 112.05 MB/s	   59295 B/op	    1224 allocs/op
+BenchmarkParseValidate_Lines-14    	    6406	    187234 ns/op	 100.42 MB/s	   96851 B/op	    2126 allocs/op
+BenchmarkParseValidate_Lines-14    	    6483	    185537 ns/op	 101.34 MB/s	   96850 B/op	    2126 allocs/op
+BenchmarkParseValidate_Lines-14    	    6481	    186602 ns/op	 100.76 MB/s	   96850 B/op	    2126 allocs/op
+BenchmarkWrite_Small-14            	   60505	     19814 ns/op	   33088 B/op	     175 allocs/op
+BenchmarkWrite_Small-14            	   61270	     19714 ns/op	   33088 B/op	     175 allocs/op
+BenchmarkWrite_Small-14            	   60940	     19951 ns/op	   33088 B/op	     175 allocs/op
+BenchmarkWrite_Lines-14            	   33583	     36233 ns/op	   66880 B/op	     316 allocs/op
+BenchmarkWrite_Lines-14            	   31866	     38694 ns/op	   66880 B/op	     316 allocs/op
+BenchmarkWrite_Lines-14            	   30825	     38337 ns/op	   66880 B/op	     316 allocs/op
+BenchmarkParseValidate_Large-14    	     166	   7264006 ns/op	 179.70 MB/s	 4262597 B/op	    1506 allocs/op
+BenchmarkParseValidate_Large-14    	     164	   7324115 ns/op	 178.22 MB/s	 4262663 B/op	    1507 allocs/op
+BenchmarkParseValidate_Large-14    	     160	   7440692 ns/op	 175.43 MB/s	 4262688 B/op	    1507 allocs/op
+PASS
+ok  	github.com/ritoon/invoice-bench/go/libs/solarpush-fx	39.942s

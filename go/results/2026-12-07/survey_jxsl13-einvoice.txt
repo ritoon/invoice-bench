@@ -1,0 +1,4 @@
+FLAG XRECHNUNG_Elektron.cii.xml: 0 errors, err=validator: resource_limit (max_text_bytes)
+SURVEY validate: 1/26 valid samples flagged
+SURVEY parse: 26/26 CII
+SURVEY extract: 104/104 PDFs

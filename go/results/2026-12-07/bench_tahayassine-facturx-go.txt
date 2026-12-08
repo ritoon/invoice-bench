@@ -1,0 +1,35 @@
+github.com/tahayassine/facturx-go v0.1.0
+go version go1.27.4 darwin/arm64
+goos: darwin
+goarch: arm64
+pkg: github.com/ritoon/invoice-bench/go/libs/tahayassine-facturx-go
+cpu: Apple M4 Pro
+BenchmarkExtract_Minimum-14        	     433	   2797064 ns/op	  31.91 MB/s	    6064 B/op	      56 allocs/op
+BenchmarkExtract_Minimum-14        	     427	   2777358 ns/op	  32.13 MB/s	    6064 B/op	      56 allocs/op
+BenchmarkExtract_Minimum-14        	     439	   2735401 ns/op	  32.63 MB/s	    6064 B/op	      56 allocs/op
+BenchmarkParse_Small-14            	    8469	    140692 ns/op	  93.49 MB/s	  214042 B/op	    1237 allocs/op
+BenchmarkParse_Small-14            	    8631	    139939 ns/op	  93.99 MB/s	  214041 B/op	    1237 allocs/op
+BenchmarkParse_Small-14            	    8522	    141100 ns/op	  93.22 MB/s	  214042 B/op	    1237 allocs/op
+BenchmarkParse_Lines-14            	    5377	    223981 ns/op	  83.94 MB/s	  319209 B/op	    2158 allocs/op
+BenchmarkParse_Lines-14            	    5325	    224600 ns/op	  83.71 MB/s	  319209 B/op	    2158 allocs/op
+BenchmarkParse_Lines-14            	    5350	    224366 ns/op	  83.80 MB/s	  319209 B/op	    2158 allocs/op
+BenchmarkParse_Large-14            	     129	   9235893 ns/op	 141.33 MB/s	21286944 B/op	    1550 allocs/op
+BenchmarkParse_Large-14            	     130	   9125600 ns/op	 143.04 MB/s	21286968 B/op	    1550 allocs/op
+BenchmarkParse_Large-14            	     129	   9140659 ns/op	 142.80 MB/s	21286952 B/op	    1550 allocs/op
+BenchmarkParseValidate_Small-14    	    8386	    140060 ns/op	  93.91 MB/s	  214406 B/op	    1246 allocs/op
+BenchmarkParseValidate_Small-14    	    8392	    139064 ns/op	  94.58 MB/s	  214407 B/op	    1246 allocs/op
+BenchmarkParseValidate_Small-14    	    8637	    139987 ns/op	  93.96 MB/s	  214407 B/op	    1246 allocs/op
+BenchmarkParseValidate_Lines-14    	    5280	    226334 ns/op	  83.07 MB/s	  319576 B/op	    2168 allocs/op
+BenchmarkParseValidate_Lines-14    	    5295	    226502 ns/op	  83.01 MB/s	  319577 B/op	    2168 allocs/op
+BenchmarkParseValidate_Lines-14    	    5160	    228082 ns/op	  82.44 MB/s	  319577 B/op	    2168 allocs/op
+BenchmarkParseValidate_Large-14    	     132	   9074507 ns/op	 143.84 MB/s	21289450 B/op	    1562 allocs/op
+BenchmarkParseValidate_Large-14    	     130	   9092503 ns/op	 143.56 MB/s	21289449 B/op	    1562 allocs/op
+BenchmarkParseValidate_Large-14    	     130	   9102380 ns/op	 143.40 MB/s	21289458 B/op	    1562 allocs/op
+BenchmarkWrite_Small-14            	    1820	    647427 ns/op	  831816 B/op	     341 allocs/op
+BenchmarkWrite_Small-14            	    1833	    647038 ns/op	  831819 B/op	     341 allocs/op
+BenchmarkWrite_Small-14            	    1845	    647676 ns/op	  831816 B/op	     341 allocs/op
+BenchmarkWrite_Lines-14            	     928	   1274215 ns/op	 1746623 B/op	     460 allocs/op
+BenchmarkWrite_Lines-14            	     940	   1270204 ns/op	 1746628 B/op	     460 allocs/op
+BenchmarkWrite_Lines-14            	     943	   1272092 ns/op	 1746626 B/op	     460 allocs/op
+PASS
+ok  	github.com/ritoon/invoice-bench/go/libs/tahayassine-facturx-go	32.604s

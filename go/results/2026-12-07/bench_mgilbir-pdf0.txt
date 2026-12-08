@@ -1,0 +1,30 @@
+github.com/mgilbir/formalis v0.3.1
+github.com/mgilbir/pdf0 v0.9.1
+go version go1.27.4 darwin/arm64
+goos: darwin
+goarch: arm64
+pkg: github.com/ritoon/invoice-bench/go/libs/mgilbir-pdf0
+cpu: Apple M4 Pro
+BenchmarkEmbedClassic_Small-14     	    3004	    398591 ns/op	 350.68 MB/s	  843921 B/op	    8342 allocs/op
+BenchmarkEmbedClassic_Small-14     	    2976	    396762 ns/op	 352.29 MB/s	  843912 B/op	    8342 allocs/op
+BenchmarkEmbedClassic_Small-14     	    3021	    395558 ns/op	 353.37 MB/s	  843908 B/op	    8342 allocs/op
+BenchmarkCheckPDF_Small-14         	     532	   2215939 ns/op	  67.28 MB/s	 1854472 B/op	    7536 allocs/op
+BenchmarkCheckPDF_Small-14         	     540	   2211651 ns/op	  67.41 MB/s	 1854472 B/op	    7536 allocs/op
+BenchmarkCheckPDF_Small-14         	     541	   2217582 ns/op	  67.23 MB/s	 1854471 B/op	    7536 allocs/op
+BenchmarkCheckPDF_Large-14         	     466	   2632347 ns/op	 419.73 MB/s	 3816319 B/op	    8422 allocs/op
+BenchmarkCheckPDF_Large-14         	     421	   2642539 ns/op	 418.11 MB/s	 3816316 B/op	    8422 allocs/op
+BenchmarkCheckPDF_Large-14         	     466	   2701020 ns/op	 409.06 MB/s	 3816317 B/op	    8422 allocs/op
+BenchmarkParseValidate_Small-14    	    9198	    125896 ns/op	 104.48 MB/s	   68784 B/op	    1462 allocs/op
+BenchmarkParseValidate_Small-14    	    9519	    126414 ns/op	 104.05 MB/s	   68784 B/op	    1462 allocs/op
+BenchmarkParseValidate_Small-14    	    9703	    126528 ns/op	 103.95 MB/s	   68784 B/op	    1462 allocs/op
+BenchmarkParseValidate_Lines-14    	    5971	    202026 ns/op	  93.07 MB/s	  113376 B/op	    2565 allocs/op
+BenchmarkParseValidate_Lines-14    	    5929	    201601 ns/op	  93.26 MB/s	  113376 B/op	    2565 allocs/op
+BenchmarkParseValidate_Lines-14    	    6174	    199712 ns/op	  94.15 MB/s	  113377 B/op	    2565 allocs/op
+BenchmarkParseValidate_Large-14    	     165	   7203046 ns/op	 181.22 MB/s	 6878568 B/op	    1842 allocs/op
+BenchmarkParseValidate_Large-14    	     165	   7195783 ns/op	 181.40 MB/s	 6878566 B/op	    1842 allocs/op
+BenchmarkParseValidate_Large-14    	     164	   7244449 ns/op	 180.18 MB/s	 6878566 B/op	    1842 allocs/op
+BenchmarkEmbed_Small-14            	    2536	    466689 ns/op	 292.08 MB/s	 1224897 B/op	    8552 allocs/op
+BenchmarkEmbed_Small-14            	    2512	    470108 ns/op	 289.95 MB/s	 1238871 B/op	    8552 allocs/op
+BenchmarkEmbed_Small-14            	    2510	    474354 ns/op	 287.36 MB/s	 1226664 B/op	    8552 allocs/op
+PASS
+ok  	github.com/ritoon/invoice-bench/go/libs/mgilbir-pdf0	25.523s

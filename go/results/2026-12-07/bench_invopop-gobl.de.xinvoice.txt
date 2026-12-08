@@ -1,0 +1,27 @@
+github.com/invopop/gobl v0.512.0
+github.com/invopop/gobl.de.xinvoice v0.0.10
+go version go1.27.4 darwin/arm64
+goos: darwin
+goarch: arm64
+pkg: github.com/ritoon/invoice-bench/go/libs/invopop-gobl.de.xinvoice
+cpu: Apple M4 Pro
+BenchmarkParse_Small-14            	    1971	    532758 ns/op	  24.69 MB/s	  262334 B/op	    5245 allocs/op
+BenchmarkParse_Small-14            	    2253	    528594 ns/op	  24.88 MB/s	  262592 B/op	    5245 allocs/op
+BenchmarkParse_Small-14            	    2278	    526144 ns/op	  25.00 MB/s	  262715 B/op	    5246 allocs/op
+BenchmarkParse_Lines-14            	    1438	    834860 ns/op	  22.52 MB/s	  416745 B/op	    9035 allocs/op
+BenchmarkParse_Lines-14            	    1442	    839333 ns/op	  22.40 MB/s	  416332 B/op	    9035 allocs/op
+BenchmarkParse_Lines-14            	    1388	    847131 ns/op	  22.19 MB/s	  417208 B/op	    9035 allocs/op
+BenchmarkParse_Large-14            	      50	  22605439 ns/op	  57.74 MB/s	10701744 B/op	    5993 allocs/op
+BenchmarkParse_Large-14            	      52	  22608317 ns/op	  57.74 MB/s	10703325 B/op	    5994 allocs/op
+BenchmarkParse_Large-14            	      50	  22834996 ns/op	  57.16 MB/s	10701281 B/op	    5993 allocs/op
+BenchmarkParseValidate_Small-14    	     687	   1738908 ns/op	   7.56 MB/s	 1007882 B/op	   15545 allocs/op
+BenchmarkParseValidate_Small-14    	     690	   1733261 ns/op	   7.59 MB/s	 1008087 B/op	   15546 allocs/op
+BenchmarkParseValidate_Small-14    	     697	   1716569 ns/op	   7.66 MB/s	 1006832 B/op	   15545 allocs/op
+BenchmarkParseValidate_Lines-14    	     433	   2742931 ns/op	   6.85 MB/s	 1586767 B/op	   25550 allocs/op
+BenchmarkParseValidate_Lines-14    	     427	   2752629 ns/op	   6.83 MB/s	 1585371 B/op	   25549 allocs/op
+BenchmarkParseValidate_Lines-14    	     442	   2725584 ns/op	   6.90 MB/s	 1587473 B/op	   25550 allocs/op
+BenchmarkParseValidate_Large-14    	      48	  24753904 ns/op	  52.73 MB/s	11698622 B/op	   17833 allocs/op
+BenchmarkParseValidate_Large-14    	      48	  24599249 ns/op	  53.06 MB/s	11690161 B/op	   17828 allocs/op
+BenchmarkParseValidate_Large-14    	      48	  24553982 ns/op	  53.16 MB/s	11685965 B/op	   17824 allocs/op
+PASS
+ok  	github.com/ritoon/invoice-bench/go/libs/invopop-gobl.de.xinvoice	21.774s

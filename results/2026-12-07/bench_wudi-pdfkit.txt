@@ -1,0 +1,20 @@
+github.com/wudi/pdfkit v0.0.1
+go version go1.27.4 darwin/arm64
+goos: darwin
+goarch: arm64
+pkg: github.com/ritoon/invoice-bench/go/libs/wudi-pdfkit
+cpu: Apple M4 Pro
+BenchmarkExtract_Small-14       	    1113	    992550 ns/op	 150.20 MB/s	 3325545 B/op	    2163 allocs/op
+BenchmarkExtract_Small-14       	    1204	    989985 ns/op	 150.59 MB/s	 3325343 B/op	    2163 allocs/op
+BenchmarkExtract_Small-14       	    1191	   1004948 ns/op	 148.35 MB/s	 3325324 B/op	    2163 allocs/op
+BenchmarkExtract_Large-14       	     416	   2887960 ns/op	 382.58 MB/s	17918549 B/op	    2627 allocs/op
+BenchmarkExtract_Large-14       	     415	   2865597 ns/op	 385.56 MB/s	17918525 B/op	    2627 allocs/op
+BenchmarkExtract_Large-14       	     411	   2896456 ns/op	 381.45 MB/s	17918544 B/op	    2627 allocs/op
+BenchmarkExtract_Minimum-14     	    1173	   1020941 ns/op	  87.42 MB/s	 2187096 B/op	    1506 allocs/op
+BenchmarkExtract_Minimum-14     	    1161	   1021790 ns/op	  87.34 MB/s	 2187088 B/op	    1506 allocs/op
+BenchmarkExtract_Minimum-14     	    1179	   1023250 ns/op	  87.22 MB/s	 2187090 B/op	    1506 allocs/op
+BenchmarkExtract_Extended-14    	     867	   1348618 ns/op	 116.75 MB/s	 3101154 B/op	    2035 allocs/op
+BenchmarkExtract_Extended-14    	     847	   1468264 ns/op	 107.23 MB/s	 3101177 B/op	    2035 allocs/op
+BenchmarkExtract_Extended-14    	     846	   1424689 ns/op	 110.51 MB/s	 3101166 B/op	    2035 allocs/op
+PASS
+ok  	github.com/ritoon/invoice-bench/go/libs/wudi-pdfkit	14.653s

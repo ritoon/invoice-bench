@@ -1,0 +1,26 @@
+seehuhn.de/go/pdf v0.8.0
+go version go1.27.4 darwin/arm64
+goos: darwin
+goarch: arm64
+pkg: github.com/ritoon/invoice-bench/go/libs/seehuhn-go-pdf
+cpu: Apple M4 Pro
+BenchmarkEmbedClassic_Small-14    	    4586	    261617 ns/op	 534.28 MB/s	  892426 B/op	     920 allocs/op
+BenchmarkEmbedClassic_Small-14    	    4612	    249785 ns/op	 559.59 MB/s	  901794 B/op	     920 allocs/op
+BenchmarkEmbedClassic_Small-14    	    4935	    249873 ns/op	 559.39 MB/s	  893994 B/op	     920 allocs/op
+BenchmarkExtract_Small-14         	    8206	    132640 ns/op	1123.97 MB/s	  200648 B/op	    1496 allocs/op
+BenchmarkExtract_Small-14         	    9207	    131467 ns/op	1134.00 MB/s	  201337 B/op	    1496 allocs/op
+BenchmarkExtract_Small-14         	    9409	    132308 ns/op	1126.79 MB/s	  201954 B/op	    1496 allocs/op
+BenchmarkExtract_Large-14         	    6937	    167516 ns/op	6595.58 MB/s	  221790 B/op	    1877 allocs/op
+BenchmarkExtract_Large-14         	    7096	    167486 ns/op	6596.75 MB/s	  221895 B/op	    1877 allocs/op
+BenchmarkExtract_Large-14         	    7128	    167086 ns/op	6612.55 MB/s	  221789 B/op	    1877 allocs/op
+BenchmarkExtract_Minimum-14       	   10000	    105404 ns/op	 846.70 MB/s	  186491 B/op	    1795 allocs/op
+BenchmarkExtract_Minimum-14       	   10000	    106354 ns/op	 839.14 MB/s	  186502 B/op	    1795 allocs/op
+BenchmarkExtract_Minimum-14       	   10000	    106397 ns/op	 838.80 MB/s	  186494 B/op	    1795 allocs/op
+BenchmarkExtract_Extended-14      	    7204	    159972 ns/op	 984.21 MB/s	  252270 B/op	    1730 allocs/op
+BenchmarkExtract_Extended-14      	    7545	    160102 ns/op	 983.40 MB/s	  252136 B/op	    1730 allocs/op
+BenchmarkExtract_Extended-14      	    7694	    159988 ns/op	 984.11 MB/s	  252443 B/op	    1730 allocs/op
+BenchmarkEmbed_Small-14           	    4024	    273945 ns/op	 497.58 MB/s	 1000698 B/op	     992 allocs/op
+BenchmarkEmbed_Small-14           	    4392	    285265 ns/op	 477.84 MB/s	  992279 B/op	     992 allocs/op
+BenchmarkEmbed_Small-14           	    4002	    302974 ns/op	 449.91 MB/s	  976839 B/op	     992 allocs/op
+PASS
+ok  	github.com/ritoon/invoice-bench/go/libs/seehuhn-go-pdf	21.324s

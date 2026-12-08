@@ -1,0 +1,19 @@
+github.com/pdfcpu/pdfcpu v0.13.0
+github.com/surfeur5/facturx-go v0.3.1
+go version go1.27.4 darwin/arm64
+goos: darwin
+goarch: arm64
+pkg: github.com/ritoon/invoice-bench/go/libs/surfeur5-facturx-go
+cpu: Apple M4 Pro
+BenchmarkEmbedClassic_Small-14    	    1372	    810550 ns/op	 172.45 MB/s	 4278238 B/op	    7027 allocs/op
+BenchmarkEmbedClassic_Small-14    	    1480	    812623 ns/op	 172.01 MB/s	 4279335 B/op	    7027 allocs/op
+BenchmarkEmbedClassic_Small-14    	    1488	    808798 ns/op	 172.82 MB/s	 4277901 B/op	    7027 allocs/op
+BenchmarkWrite_Small-14           	   76011	     15880 ns/op	   22752 B/op	      74 allocs/op
+BenchmarkWrite_Small-14           	   75412	     16268 ns/op	   22752 B/op	      74 allocs/op
+BenchmarkWrite_Small-14           	   74635	     16356 ns/op	   22752 B/op	      74 allocs/op
+--- FAIL: BenchmarkEmbed_Small
+    harness.go:89: embedded PDF does not round-trip: pdfcpu: IsObjValid: no entry for obj#20
+FAIL
+exit status 1
+FAIL	github.com/ritoon/invoice-bench/go/libs/surfeur5-facturx-go	7.497s
+FAIL

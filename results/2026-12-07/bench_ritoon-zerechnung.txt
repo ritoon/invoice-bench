@@ -1,0 +1,56 @@
+github.com/ritoon/zerechnung v0.3.0
+go version go1.27.4 darwin/arm64
+goos: darwin
+goarch: arm64
+pkg: github.com/ritoon/invoice-bench/go/libs/ritoon-zerechnung
+cpu: Apple M4 Pro
+BenchmarkExtract_Small-14          	   47421	     23793 ns/op	6265.75 MB/s	   36795 B/op	     187 allocs/op
+BenchmarkExtract_Small-14          	   51420	     23415 ns/op	6367.04 MB/s	   36795 B/op	     187 allocs/op
+BenchmarkExtract_Small-14          	   51396	     23343 ns/op	6386.62 MB/s	   36799 B/op	     187 allocs/op
+BenchmarkExtract_Large-14          	   44320	     26882 ns/op	41099.98 MB/s	   41198 B/op	     243 allocs/op
+BenchmarkExtract_Large-14          	   45423	     26375 ns/op	41889.99 MB/s	   41193 B/op	     243 allocs/op
+BenchmarkExtract_Large-14          	   45355	     26600 ns/op	41536.56 MB/s	   41198 B/op	     243 allocs/op
+BenchmarkExtract_Minimum-14        	  106756	     11270 ns/op	7918.91 MB/s	   25160 B/op	     185 allocs/op
+BenchmarkExtract_Minimum-14        	  104427	     11778 ns/op	7577.52 MB/s	   25160 B/op	     185 allocs/op
+BenchmarkExtract_Minimum-14        	   98854	     12185 ns/op	7324.12 MB/s	   25160 B/op	     185 allocs/op
+BenchmarkExtract_Extended-14       	   36716	     31608 ns/op	4981.17 MB/s	   82232 B/op	     185 allocs/op
+BenchmarkExtract_Extended-14       	   39958	     30002 ns/op	5247.84 MB/s	   82247 B/op	     185 allocs/op
+BenchmarkExtract_Extended-14       	   39409	     30721 ns/op	5125.03 MB/s	   82265 B/op	     185 allocs/op
+BenchmarkParse_Small-14            	   70557	     16878 ns/op	 779.31 MB/s	   29512 B/op	     104 allocs/op
+BenchmarkParse_Small-14            	   70584	     18009 ns/op	 730.36 MB/s	   29512 B/op	     104 allocs/op
+BenchmarkParse_Small-14            	   66658	     17898 ns/op	 734.90 MB/s	   29512 B/op	     104 allocs/op
+BenchmarkParse_Lines-14            	   40305	     29826 ns/op	 630.39 MB/s	   54360 B/op	     154 allocs/op
+BenchmarkParse_Lines-14            	   40573	     30180 ns/op	 622.99 MB/s	   54360 B/op	     154 allocs/op
+BenchmarkParse_Lines-14            	   40557	     29725 ns/op	 632.52 MB/s	   54360 B/op	     154 allocs/op
+BenchmarkParse_Large-14            	    1056	   1098567 ns/op	1188.19 MB/s	 3632334 B/op	     146 allocs/op
+BenchmarkParse_Large-14            	    1081	   1088251 ns/op	1199.46 MB/s	 3632333 B/op	     146 allocs/op
+BenchmarkParse_Large-14            	    1090	   1081214 ns/op	1207.26 MB/s	 3632334 B/op	     146 allocs/op
+BenchmarkParseValidate_Small-14    	   49795	     24235 ns/op	 542.74 MB/s	   23384 B/op	      75 allocs/op
+BenchmarkParseValidate_Small-14    	   49335	     24501 ns/op	 536.83 MB/s	   23384 B/op	      75 allocs/op
+BenchmarkParseValidate_Small-14    	   49116	     24539 ns/op	 536.01 MB/s	   23384 B/op	      75 allocs/op
+BenchmarkParseValidate_Lines-14    	   28179	     42620 ns/op	 441.15 MB/s	   44488 B/op	     111 allocs/op
+BenchmarkParseValidate_Lines-14    	   28212	     42753 ns/op	 439.79 MB/s	   44488 B/op	     111 allocs/op
+BenchmarkParseValidate_Lines-14    	   25849	     46634 ns/op	 403.18 MB/s	   44488 B/op	     111 allocs/op
+BenchmarkParseValidate_Large-14    	    1495	    818324 ns/op	1595.10 MB/s	 1355738 B/op	     398 allocs/op
+BenchmarkParseValidate_Large-14    	    1528	    761619 ns/op	1713.86 MB/s	 1355739 B/op	     398 allocs/op
+BenchmarkParseValidate_Large-14    	    1611	    764766 ns/op	1706.81 MB/s	 1355748 B/op	     398 allocs/op
+BenchmarkWrite_Small-14            	  382491	      3169 ns/op	    8192 B/op	       1 allocs/op
+BenchmarkWrite_Small-14            	  379226	      3242 ns/op	    8192 B/op	       1 allocs/op
+BenchmarkWrite_Small-14            	  364039	      3386 ns/op	    8192 B/op	       1 allocs/op
+BenchmarkWrite_Lines-14            	  226213	      5202 ns/op	   12288 B/op	       1 allocs/op
+BenchmarkWrite_Lines-14            	  234885	      5090 ns/op	   12288 B/op	       1 allocs/op
+BenchmarkWrite_Lines-14            	  238281	      5208 ns/op	   12288 B/op	       1 allocs/op
+BenchmarkEmbed_Small-14            	   13398	     89711 ns/op	1519.43 MB/s	  223949 B/op	     328 allocs/op
+BenchmarkEmbed_Small-14            	   13186	     90662 ns/op	1503.50 MB/s	  223985 B/op	     328 allocs/op
+BenchmarkEmbed_Small-14            	   13357	     89839 ns/op	1517.27 MB/s	  223833 B/op	     328 allocs/op
+BenchmarkEmbedClassic_Small-14     	   13746	     87331 ns/op	1600.55 MB/s	  228688 B/op	     310 allocs/op
+BenchmarkEmbedClassic_Small-14     	   13806	     86877 ns/op	1608.90 MB/s	  228734 B/op	     310 allocs/op
+BenchmarkEmbedClassic_Small-14     	   13603	     87995 ns/op	1588.47 MB/s	  228737 B/op	     310 allocs/op
+BenchmarkCheckPDF_Small-14         	    2013	    556365 ns/op	 267.96 MB/s	  157743 B/op	     818 allocs/op
+BenchmarkCheckPDF_Small-14         	    2163	    552729 ns/op	 269.72 MB/s	  158132 B/op	     819 allocs/op
+BenchmarkCheckPDF_Small-14         	    2185	    549331 ns/op	 271.39 MB/s	  158538 B/op	     818 allocs/op
+BenchmarkCheckPDF_Large-14         	    2004	    637548 ns/op	1732.99 MB/s	  190085 B/op	    1014 allocs/op
+BenchmarkCheckPDF_Large-14         	    1855	    669916 ns/op	1649.26 MB/s	  190540 B/op	    1014 allocs/op
+BenchmarkCheckPDF_Large-14         	    1780	    657574 ns/op	1680.22 MB/s	  191019 B/op	    1014 allocs/op
+PASS
+ok  	github.com/ritoon/invoice-bench/go/libs/ritoon-zerechnung	58.066s

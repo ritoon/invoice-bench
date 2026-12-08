@@ -1,0 +1,24 @@
+github.com/MarlinKuhn/gopdfattach v0.0.3
+github.com/pdfcpu/pdfcpu v0.9.1
+go version go1.27.4 darwin/arm64
+goos: darwin
+goarch: arm64
+pkg: github.com/ritoon/invoice-bench/go/libs/marlinkuhn-gopdfattach
+cpu: Apple M4 Pro
+BenchmarkEmbedClassic_Small-14    	    1093	    967573 ns/op	 144.46 MB/s	 5396962 B/op	    7084 allocs/op
+BenchmarkEmbedClassic_Small-14    	    1238	    960380 ns/op	 145.54 MB/s	 5396365 B/op	    7085 allocs/op
+BenchmarkEmbedClassic_Small-14    	    1264	    961957 ns/op	 145.30 MB/s	 5397061 B/op	    7084 allocs/op
+BenchmarkExtract_Small-14         	    3190	    369030 ns/op	 403.99 MB/s	  666435 B/op	    3136 allocs/op
+BenchmarkExtract_Small-14         	    3249	    375393 ns/op	 397.14 MB/s	  666443 B/op	    3136 allocs/op
+BenchmarkExtract_Small-14         	    3211	    369398 ns/op	 403.59 MB/s	  666441 B/op	    3136 allocs/op
+BenchmarkExtract_Large-14         	    2217	    529969 ns/op	2084.77 MB/s	 1740673 B/op	    3659 allocs/op
+BenchmarkExtract_Large-14         	    2289	    535952 ns/op	2061.50 MB/s	 1740667 B/op	    3659 allocs/op
+BenchmarkExtract_Large-14         	    2197	    560544 ns/op	1971.06 MB/s	 1740666 B/op	    3659 allocs/op
+BenchmarkExtract_Extended-14      	    3027	    390087 ns/op	 403.62 MB/s	  764314 B/op	    3105 allocs/op
+BenchmarkExtract_Extended-14      	    3120	    397914 ns/op	 395.68 MB/s	  764313 B/op	    3105 allocs/op
+BenchmarkExtract_Extended-14      	    2864	    395926 ns/op	 397.66 MB/s	  764311 B/op	    3105 allocs/op
+BenchmarkEmbed_Small-14           	    1030	   1130307 ns/op	 120.60 MB/s	 5460063 B/op	    7131 allocs/op
+BenchmarkEmbed_Small-14           	     990	   1141201 ns/op	 119.44 MB/s	 5460952 B/op	    7131 allocs/op
+BenchmarkEmbed_Small-14           	    1035	   1230687 ns/op	 110.76 MB/s	 5460472 B/op	    7131 allocs/op
+PASS
+ok  	github.com/ritoon/invoice-bench/go/libs/marlinkuhn-gopdfattach	18.153s

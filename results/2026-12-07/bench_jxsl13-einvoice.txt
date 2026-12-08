@@ -1,0 +1,42 @@
+github.com/jxsl13/einvoice v0.2.0
+github.com/speedata/pdfdisassembler v0.0.7
+go version go1.27.4 darwin/arm64
+goos: darwin
+goarch: arm64
+pkg: github.com/ritoon/invoice-bench/go/libs/jxsl13-einvoice
+cpu: Apple M4 Pro
+BenchmarkExtract_Small-14          	   16281	     73450 ns/op	2029.73 MB/s	  410529 B/op	     318 allocs/op
+BenchmarkExtract_Small-14          	   16268	     73134 ns/op	2038.51 MB/s	  410529 B/op	     318 allocs/op
+BenchmarkExtract_Small-14          	   16731	     71671 ns/op	2080.10 MB/s	  410528 B/op	     318 allocs/op
+BenchmarkExtract_Large-14          	    5670	    227875 ns/op	4848.57 MB/s	 2391641 B/op	     518 allocs/op
+BenchmarkExtract_Large-14          	    5894	    228152 ns/op	4842.68 MB/s	 2391642 B/op	     518 allocs/op
+BenchmarkExtract_Large-14          	    5644	    231559 ns/op	4771.42 MB/s	 2391641 B/op	     518 allocs/op
+BenchmarkExtract_Minimum-14        	   45956	     25541 ns/op	3494.17 MB/s	  221312 B/op	     246 allocs/op
+BenchmarkExtract_Minimum-14        	   46372	     25834 ns/op	3454.55 MB/s	  221312 B/op	     246 allocs/op
+BenchmarkExtract_Minimum-14        	   47332	     25298 ns/op	3527.74 MB/s	  221312 B/op	     246 allocs/op
+BenchmarkExtract_Extended-14       	   14391	     83039 ns/op	1896.03 MB/s	  452042 B/op	     267 allocs/op
+BenchmarkExtract_Extended-14       	   14492	     82882 ns/op	1899.62 MB/s	  452042 B/op	     267 allocs/op
+BenchmarkExtract_Extended-14       	   14062	     84269 ns/op	1868.36 MB/s	  452042 B/op	     267 allocs/op
+BenchmarkParse_Small-14            	    4573	    261560 ns/op	  50.29 MB/s	  494636 B/op	    7903 allocs/op
+BenchmarkParse_Small-14            	    4614	    259787 ns/op	  50.63 MB/s	  494636 B/op	    7903 allocs/op
+BenchmarkParse_Small-14            	    4670	    269265 ns/op	  48.85 MB/s	  494637 B/op	    7903 allocs/op
+BenchmarkParse_Lines-14            	    2674	    458948 ns/op	  40.97 MB/s	  872398 B/op	   14028 allocs/op
+BenchmarkParse_Lines-14            	    2682	    448879 ns/op	  41.89 MB/s	  872397 B/op	   14028 allocs/op
+BenchmarkParse_Lines-14            	    2701	    454794 ns/op	  41.34 MB/s	  872397 B/op	   14028 allocs/op
+BenchmarkParse_Large-14            	     151	   7840541 ns/op	 166.48 MB/s	 9667415 B/op	    9541 allocs/op
+BenchmarkParse_Large-14            	     162	   7398117 ns/op	 176.44 MB/s	 9667418 B/op	    9541 allocs/op
+BenchmarkParse_Large-14            	     156	   7759820 ns/op	 168.21 MB/s	 9667453 B/op	    9541 allocs/op
+BenchmarkParseValidate_Small-14    	    1280	    932383 ns/op	  14.11 MB/s	 1248660 B/op	   18272 allocs/op
+BenchmarkParseValidate_Small-14    	    1314	    920529 ns/op	  14.29 MB/s	 1248656 B/op	   18272 allocs/op
+BenchmarkParseValidate_Small-14    	    1344	    893018 ns/op	  14.73 MB/s	 1248656 B/op	   18272 allocs/op
+BenchmarkParseValidate_Lines-14    	     834	   1426562 ns/op	  13.18 MB/s	 2087062 B/op	   32078 allocs/op
+BenchmarkParseValidate_Lines-14    	     826	   1445669 ns/op	  13.01 MB/s	 2087062 B/op	   32078 allocs/op
+BenchmarkParseValidate_Lines-14    	     835	   1446161 ns/op	  13.00 MB/s	 2087058 B/op	   32078 allocs/op
+BenchmarkWrite_Small-14            	   45927	     25810 ns/op	   45388 B/op	    1046 allocs/op
+BenchmarkWrite_Small-14            	   46716	     25666 ns/op	   45389 B/op	    1046 allocs/op
+BenchmarkWrite_Small-14            	   46332	     26775 ns/op	   45421 B/op	    1046 allocs/op
+BenchmarkWrite_Lines-14            	   25404	     46171 ns/op	   78513 B/op	    1927 allocs/op
+BenchmarkWrite_Lines-14            	   26450	     45130 ns/op	   78541 B/op	    1927 allocs/op
+BenchmarkWrite_Lines-14            	   26619	     44895 ns/op	   78590 B/op	    1927 allocs/op
+PASS
+ok  	github.com/ritoon/invoice-bench/go/libs/jxsl13-einvoice	40.479s
