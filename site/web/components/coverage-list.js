@@ -3,14 +3,14 @@
  * libraries that handle every file are listed by name; the others get a
  * meter each (a ratio against the same whole), worst last.
  *
- * Usage: CoverageList.render(container, { title, unit, total, items: [{ id, name, lang, kind, ok }], langName })
+ * Usage: CoverageList.render(container, { title, unit, total, items: [{ id, name, lang, kind, url, ok }], langName })
  */
 const CoverageList = {
   create({ title, unit, total, items, langName }) {
     const complete = items.filter((i) => i.ok >= total);
     const partial = items.filter((i) => i.ok < total).sort((a, b) => b.ok - a.ok || a.name.localeCompare(b.name));
     const pill = (i) => h('li', { class: `inline-flex items-baseline gap-1.5 rounded-full px-2.5 py-0.5 text-xs bg-surface-2 text-ink` },
-      h('span', { text: i.name }), h('span', { class: 'text-muted font-normal', text: langName(i.lang) }));
+      libLink(i), h('span', { class: 'text-muted font-normal', text: langName(i.lang) }));
 
     return h('div', { class: 'card p-5' },
       h('h3', { class: 'text-sm font-semibold', text: title }),
@@ -23,7 +23,7 @@ const CoverageList = {
         h('ul', { class: 'mt-2 space-y-2' }, partial.map((i) =>
           h('li', { class: 'grid grid-cols-[minmax(0,11rem)_1fr_auto] items-center gap-3 text-sm' },
             h('span', { class: 'truncate', title: i.name },
-              h('span', { class: 'font-medium', text: i.name }), ' ',
+              libLink(i, { class: 'font-medium' }), ' ',
               h('span', { class: 'tag lang', text: langName(i.lang) })),
             h('div', { class: 'meter', role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': i.ok, 'aria-label': `${i.name}: ${i.ok} of ${total}` },
               h('span', { style: { width: `${(100 * i.ok) / total}%` } })),

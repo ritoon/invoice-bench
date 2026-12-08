@@ -80,7 +80,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	comp, err := buildCompliance(*root, *resDir, *goDir, run)
+	comp, err := buildCompliance(*root, *resDir, *goDir, run, perf.Libs)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -223,6 +223,7 @@ type Lib struct {
 	Kind    string `json:"kind"` // library, floor, xslt (official XSLT run through Saxon)
 	Pkg     string `json:"pkg,omitempty"`
 	Version string `json:"version,omitempty"`
+	URL     string `json:"url,omitempty"` // page of the library (libURL)
 	// OneCore marks a Go library measured a second time with GOMAXPROCS=1, in
 	// the resources pass.
 	OneCore bool `json:"oneCore,omitempty"`
@@ -286,7 +287,7 @@ func newLib(lang, lib, pkg, version string) Lib {
 		return newGoLib(lib)
 	}
 	id := lang + "/" + lib
-	l := Lib{ID: id, Name: lib, Lang: lang, Kind: "library", Pkg: pkg, Version: version}
+	l := Lib{ID: id, Name: lib, Lang: lang, Kind: "library", Pkg: pkg, Version: version, URL: libURL(id, lang, lib, pkg)}
 	if n, ok := displayNames[id]; ok {
 		l.Name = n
 	}
@@ -309,6 +310,7 @@ func newLib(lang, lib, pkg, version string) Lib {
 func newGoLib(lib string) Lib {
 	g, oneCore := cases.LookupGo(lib)
 	l := Lib{ID: "go/" + g.Dir, Name: g.Name, Lang: "go", Kind: "library", Pkg: g.Module, OneCore: oneCore}
+	l.URL = libURL(l.ID, "go", g.Name, g.Module)
 	if g.Floor {
 		l.Kind = "floor"
 	}
@@ -320,6 +322,63 @@ func newGoLib(lib string) Lib {
 		l.Version = goModVersion(filepath.Join(goLibsDir, g.Dir, "go.mod"), g.Module)
 	}
 	return l
+}
+
+// homepages are the pages of the libraries that no package registry
+// describes: the C and C++ floors (the homepage of their Homebrew formula),
+// the sources that cpp/run.sh downloads, and the parts of a runtime.
+var homepages = map[string]string{
+	"c/libxml2":       "https://gitlab.gnome.org/GNOME/libxml2",
+	"c/libxslt":       "https://gitlab.gnome.org/GNOME/libxslt",
+	"c/mupdf":         "https://mupdf.com/",
+	"c/qpdf-c":        "https://qpdf.sourceforge.io/",
+	"cpp/kura":        "https://github.com/alam00000/bentopdf-kura",
+	"cpp/podofo":      "https://github.com/podofo/podofo",
+	"cpp/poppler-cpp": "https://poppler.freedesktop.org/",
+	"cpp/pugixml":     "https://pugixml.org/",
+	"cpp/qpdf":        "https://qpdf.sourceforge.io/",
+	"cpp/saxonc-he":   "https://www.saxonica.com/saxon-c/index.xml",
+	"cpp/xerces-c":    "https://xerces.apache.org/xerces-c/",
+	"csharp/xsd":      "https://learn.microsoft.com/en-us/dotnet/api/system.xml.schema",
+	"php/ext-dom":     "https://www.php.net/manual/en/book.dom.php",
+}
+
+// libURL is the page of a library: the registry page of the package the
+// bench installs (npm, PyPI, crates.io, Packagist, NuGet, Maven Central), the
+// repository of a Go module hosted on GitHub, pkg.go.dev for the other Go
+// packages, homepages otherwise; "" when none is known. pkg, when set, names
+// the package, or a list of packages whose first one is the library's
+// ("a + b", "a (+ b, c)", "group:a+b").
+func libURL(id, lang, name, pkg string) string {
+	if u, ok := homepages[id]; ok {
+		return u
+	}
+	first := name
+	if f := strings.FieldsFunc(pkg, func(r rune) bool { return r == ' ' || r == '+' || r == '(' }); len(f) > 0 {
+		first = f[0]
+	}
+	switch lang {
+	case "go":
+		if strings.HasPrefix(first, "github.com/") {
+			return "https://" + first
+		}
+		return "https://pkg.go.dev/" + first
+	case "typescript":
+		return "https://www.npmjs.com/package/" + name
+	case "python":
+		return "https://pypi.org/project/" + first + "/"
+	case "rust":
+		return "https://crates.io/crates/" + name
+	case "php":
+		return "https://packagist.org/packages/" + name
+	case "csharp":
+		return "https://www.nuget.org/packages/" + first
+	case "java":
+		if group, artifact, ok := strings.Cut(first, ":"); ok {
+			return "https://central.sonatype.com/artifact/" + group + "/" + artifact
+		}
+	}
+	return ""
 }
 
 func sortLibs(libs []Lib) {
@@ -623,7 +682,10 @@ var (
 	goFlag   = regexp.MustCompile(`^FLAG (\S+): (\d+) errors, err=(.*)$`)
 )
 
-func buildCompliance(root, resDir, goDir string, run Run) (*Compliance, error) {
+// buildCompliance builds compliance.json; known are the libraries of the
+// perf data, which give the pages of the libraries of standards.json that
+// the surveys and the cases do not run.
+func buildCompliance(root, resDir, goDir string, run Run, known []Lib) (*Compliance, error) {
 	c := &Compliance{Run: run, Langs: langs}
 	c.Run.Generated = time.Now().UTC().Format(time.RFC3339)
 	byID := map[string]*SurveyLib{}
@@ -724,15 +786,46 @@ func buildCompliance(root, resDir, goDir string, run Run) (*Compliance, error) {
 		return nil, err
 	}
 
-	std, err := os.ReadFile("standards.json")
+	urls := map[string]string{}
+	for _, l := range known {
+		urls[l.ID] = l.URL
+	}
+	for _, l := range c.Libs {
+		urls[l.ID] = l.URL
+	}
+	for _, ct := range c.Countries {
+		for _, l := range ct.Libs {
+			urls[l.ID] = l.URL
+		}
+	}
+	if c.Standards, err = loadStandards("standards.json", urls); err != nil {
+		return nil, err
+	}
+	return c, nil
+}
+
+// loadStandards reads standards.json and gives each row the page of its
+// library: "lib" is the library's id, as in the raw records.
+func loadStandards(p string, urls map[string]string) (json.RawMessage, error) {
+	b, err := os.ReadFile(p)
 	if err != nil {
 		return nil, err
 	}
-	if !json.Valid(std) {
-		return nil, errors.New("standards.json is not valid JSON")
+	var std map[string]any
+	if err := json.Unmarshal(b, &std); err != nil {
+		return nil, fmt.Errorf("%s: %w", p, err)
 	}
-	c.Standards = std
-	return c, nil
+	rows, _ := std["rows"].([]any)
+	for _, r := range rows {
+		row, _ := r.(map[string]any)
+		id, _ := row["lib"].(string)
+		if u := urls[id]; u != "" {
+			row["url"] = u
+		} else {
+			log.Printf("%s: no page for the row %v (lib %q)", p, row["name"], id)
+		}
+	}
+	return json.Marshal(std)
 }
 
 // loadGoSurvey reads the survey_<module>.txt of a Go module.

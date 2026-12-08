@@ -221,6 +221,21 @@ function fileLink(path, text) {
   return h('a', { class: 'link', href: `${REPO}/blob/main/${path}`, text: text || path });
 }
 
+/**
+ * libLink renders a library's name, linked to its page (package registry,
+ * repository or home page, set by the generator) when it has one. attrs go
+ * to the element: class, title.
+ */
+function libLink(lib, attrs = {}) {
+  const text = attrs.text || lib.name;
+  if (!lib.url) return h('span', { ...attrs, text });
+  const host = new URL(lib.url).hostname.replace(/^www\./, '');
+  return h('a', {
+    ...attrs, class: `lib-link ${attrs.class || ''}`.trim(), href: lib.url, target: '_blank', rel: 'noopener',
+    title: attrs.title || `${lib.name} on ${host}`, text,
+  });
+}
+
 /** Page boots the shared chrome, then hands the data to the page's App. */
 const Page = {
   async boot({ active, data, app }) {

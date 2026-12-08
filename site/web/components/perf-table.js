@@ -80,7 +80,7 @@ const PerfTable = {
       const tr = h('tr', { tabindex: 0, 'data-id': r.id },
         h('td', { class: 'min-w-[10rem] sm:min-w-[12rem]' },
           h('div', { class: 'flex flex-wrap items-baseline gap-x-2 gap-y-0.5' },
-            h('span', { class: 'font-medium', text: r.lib.name + (r.child ? ' †' : '') }),
+            h('span', { class: 'font-medium' }, libLink(r.lib), r.child ? ' †' : ''),
             h('span', { class: 'tag lang', text: langName(r.lib.lang) }),
             r.lib.kind === 'floor' ? h('span', { class: 'tag', text: 'floor' }) : null,
             r.lib.kind === 'xslt' ? h('span', { class: 'tag', text: 'official XSLT' }) : null,

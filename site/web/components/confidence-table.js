@@ -74,7 +74,7 @@ const ConfidenceTable = {
       return h('tr', {},
         h('td', { class: 'min-w-[10rem] sm:min-w-[13rem]' },
           h('div', { class: 'flex flex-wrap items-baseline gap-x-2 gap-y-0.5' },
-            h('span', { class: 'font-medium', text: l.name }),
+            libLink(l, { class: 'font-medium' }),
             l.caseSource ? h('span', { class: 'text-muted', title: 'The mutation cases come from this library’s own tests: its score is an upper bound, not comparable with the others', text: '‡' }) : null,
             h('span', { class: 'tag lang', text: langName(l.lang) }),
             l.kind === 'floor' ? h('span', { class: 'tag', text: 'floor' }) : null,
